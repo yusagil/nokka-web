@@ -72,7 +72,7 @@ export default async function Updates({
       <main id="main-content" className="flex-1">
         <UpdateNotice dict={dict.updates} locale={locale} />
       </main>
-      <Footer dict={dict.footer} />
+      <Footer dict={dict.footer} locale={locale} />
     </>
   );
 }

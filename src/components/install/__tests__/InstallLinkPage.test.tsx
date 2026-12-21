@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { replaceEntry, startDownload } from "../entry";
 import InstallLinkPage from "../InstallLinkPage";
+import { unmarkedHangul } from "../../__tests__/lang";
 
 // jsdom loads no documents and downloads nothing: the page's load in place of its entry and the download
 // it starts are recorded, and `arrive` plays the load.
@@ -175,6 +176,30 @@ describe("InstallLinkPage", () => {
     expect(stored()).not.toContain(TOKEN);
     expect(window.history.state).toEqual({ nokkaInstall: { kind: "armed" } });
     expect(document.body.innerHTML).not.toContain(TOKEN);
+  });
+
+  it("marks the app's Korean button names in the English lines as Korean", async () => {
+    open(`/install?from=mail#${TOKEN}`);
+    arrive();
+    await screen.findByRole("button", { name: DOWNLOAD });
+    const english = [...document.querySelectorAll<HTMLElement>('[lang="en"]')];
+    const quoted = english.flatMap((el) => [...el.querySelectorAll('[lang="ko"]')].map((ko) => ko.textContent));
+    expect(quoted).toEqual(expect.arrayContaining(["업데이트 확인…", "코드 받기", "등록"]));
+    for (const el of english) expect(unmarkedHangul(el)).toEqual([]);
+  });
+
+  it("marks the English part of the bilingual button as English", async () => {
+    open(`/install?from=mail#${TOKEN}`);
+    arrive();
+    const button = await screen.findByRole("button", { name: DOWNLOAD });
+    expect(button.querySelector('[lang="en"]')).toHaveTextContent("(Download)");
+  });
+
+  it("moves focus to the result that replaces the pressed button", async () => {
+    fetchMock.mockResolvedValueOnce(reply(200, READY));
+    await openAndPress(`/install?from=mail#${TOKEN}`);
+    const result = await screen.findByText(STARTED);
+    expect(document.activeElement).toBe(result.closest("section"));
   });
 
   it("opens the link with one POST from the button, then starts its download at once", async () => {
@@ -528,6 +553,8 @@ describe("InstallLinkPage", () => {
       await act(async () => answers(reply(200)));
       expect(await screen.findByText(WAITING)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: DOWNLOAD })).toBeInTheDocument();
+      // The check the person asked for replaced its button: its result takes focus
+      expect(document.activeElement).toBe(screen.getByText(WAITING).closest("section"));
       expect(methods()).toEqual(["POST", "HEAD", "HEAD", "HEAD"]);
       expect(startDownload).toHaveBeenCalledTimes(1);
     });
@@ -647,9 +674,35 @@ describe("InstallLinkPage", () => {
       expect(await screen.findByText(CHECKING)).toBeInTheDocument();
       expect(screen.queryByRole("link")).not.toBeInTheDocument();
       expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: "HEAD" });
+      (document.activeElement as HTMLElement | null)?.blur();
       await act(async () => answers(reply(status)));
       expect(await find()).toBeInTheDocument();
+      // A page shown again restores what it showed; an earlier press does not pull focus to it
+      expect(document.activeElement).toBe(document.body);
       expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(startDownload).toHaveBeenCalledTimes(1);
+    });
+
+    it("gives no focus to a download an automatic check restores after the person's own check failed", async () => {
+      let restored!: (value: unknown) => void;
+      fetchMock
+        .mockResolvedValueOnce(reply(200, READY))
+        .mockResolvedValueOnce(reply(503))
+        .mockResolvedValueOnce(reply(503))
+        .mockReturnValueOnce(new Promise((resolve) => (restored = resolve)));
+      const user = await openAndPress();
+      await screen.findByText(STARTED);
+      reload();
+      expect(await screen.findByText(UNCHECKED)).toBeInTheDocument();
+      // The person's own check fails too: nothing is left pending for a later automatic check
+      await user.click(screen.getByRole("button", { name: RECHECK }));
+      expect(await screen.findByText(UNCHECKED)).toBeInTheDocument();
+      (document.activeElement as HTMLElement | null)?.blur();
+      shownAgain(true);
+      await act(async () => restored(reply(200)));
+      expect(await screen.findByRole("button", { name: DOWNLOAD })).toBeInTheDocument();
+      expect(document.activeElement).toBe(document.body);
+      expect(methods()).toEqual(["POST", "HEAD", "HEAD", "HEAD"]);
       expect(startDownload).toHaveBeenCalledTimes(1);
     });
 

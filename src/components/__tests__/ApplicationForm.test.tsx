@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import en from "@/dictionaries/en.json";
@@ -43,6 +44,22 @@ describe("ApplicationForm", () => {
     expect(container.querySelector("form")).toHaveAttribute("method", "post");
   });
 
+  it("is disabled in the server HTML, so without JavaScript nothing can be submitted", () => {
+    const html = renderToString(<ApplicationForm dict={ko.apply.form} locale="ko" />);
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    const fieldset = container.querySelector("form fieldset")!;
+    expect(fieldset).toBeDisabled();
+    expect(fieldset).toContainElement(container.querySelector('button[type="submit"]'));
+    expect(fieldset).toContainElement(container.querySelector('input[name="email"]'));
+  });
+
+  it("enables the fields once it runs in the browser", () => {
+    render(<ApplicationForm dict={en.apply.form} locale="en" />);
+    expect(screen.getByRole("group")).toBeEnabled();
+    expect(screen.getByRole("button", { name: en.apply.form.submit })).toBeEnabled();
+  });
+
   it("shows field errors and focuses the first one without sending anything", async () => {
     const user = userEvent.setup();
     render(<ApplicationForm dict={form} locale="en" />);
@@ -64,6 +81,50 @@ describe("ApplicationForm", () => {
     expect(screen.getByLabelText("Email")).toHaveFocus();
     expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(form.errors.emailInvalid);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("announces the same error again from one live region when the field that has focus is still wrong", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ApplicationForm dict={form} locale="en" />);
+    const region = () => container.querySelectorAll('[aria-live="assertive"]');
+    expect(region()).toHaveLength(1);
+    const live = region()[0];
+    expect(live).toHaveTextContent("");
+
+    await user.click(screen.getByRole("button", { name: form.submit }));
+    const name = screen.getByLabelText("Name");
+    expect(name).toHaveFocus();
+    const first = live.textContent;
+    expect(first?.trim()).toBe(form.errors.nameRequired);
+
+    // Enter again with focus already on the field: no focus change, so the region's text must change
+    await user.keyboard("{Enter}");
+    expect(name).toHaveFocus();
+    expect(region()).toHaveLength(1);
+    expect(region()[0]).toBe(live);
+    expect(live.textContent?.trim()).toBe(form.errors.nameRequired);
+    expect(live.textContent).not.toBe(first);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("leaves no old error to be read once the errors are fixed and the request is confirmed", async () => {
+    fetchMock.mockResolvedValue(reply(200, { ok: true }));
+    const user = userEvent.setup();
+    const { container } = render(<ApplicationForm dict={form} locale="en" />);
+    const live = container.querySelector('[aria-live="assertive"]')!;
+    await user.click(screen.getByRole("button", { name: form.submit }));
+    expect(live.textContent?.trim()).toBe(form.errors.nameRequired);
+
+    await user.type(screen.getByLabelText("Name"), "Kim");
+    expect(live.textContent?.trim()).toBe(form.errors.emailRequired);
+    await user.type(screen.getByLabelText("Email"), "kim@example.com");
+    expect(live).toHaveTextContent("");
+
+    await user.click(screen.getByRole("button", { name: form.submit }));
+    expect(await screen.findByRole("heading", { name: form.doneHeading })).toHaveFocus();
+    expect(live).toHaveTextContent("");
+    expect(container).not.toHaveTextContent(form.errors.nameRequired);
+    expect(container).not.toHaveTextContent(form.errors.emailRequired);
   });
 
   it("sends the trimmed entries as JSON and confirms only once the server stored them", async () => {

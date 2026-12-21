@@ -14,7 +14,11 @@ interface ScreenshotProps {
   className?: string;
 }
 
-/** An app render in a light macOS-style frame, so it reads as a window on the dark page. */
+/**
+ * A render from the app's preview tests in a window frame (the app's 12px window corner and line color). The home page
+ * draws its screens in HTML for now (`examples/ExampleFigure`) until renders from the current app are made; a render
+ * from an older app must not be shown as the current one.
+ */
 export default function Screenshot({
   src,
   alt,
@@ -26,7 +30,7 @@ export default function Screenshot({
   className = "",
 }: ScreenshotProps) {
   const image = (
-    <div className="overflow-hidden rounded-[14px] border border-white/10 bg-[#f1f1f1] shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+    <div className="overflow-hidden rounded-nk-window border border-nk-line bg-nk-paper shadow-nk">
       <Image
         src={src}
         alt={alt}
@@ -44,7 +48,7 @@ export default function Screenshot({
   return (
     <figure className={className}>
       {image}
-      <figcaption className="mt-3 text-sm leading-relaxed text-fg-subtle">{caption}</figcaption>
+      <figcaption className="mt-3 text-sm leading-relaxed text-nk-muted">{caption}</figcaption>
     </figure>
   );
 }

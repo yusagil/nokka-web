@@ -38,18 +38,31 @@ describe("ApplicationSection", () => {
     ).toBeTruthy();
   });
 
-  it("puts the steps in that order in both languages", () => {
-    expect(en.apply.steps[0]).toMatch(/reviews/);
-    expect(en.apply.steps[1]).toMatch(/approved.*install link/);
-    expect(en.apply.steps[2]).toMatch(/After installing.*registration code in the app/);
-    expect(ko.apply.steps[0]).toMatch(/검토/);
-    expect(ko.apply.steps[1]).toMatch(/승인되면.*설치 링크/);
-    expect(ko.apply.steps[2]).toMatch(/설치한 뒤.*앱에서.*등록 코드/);
+  it("tells receipt, approval with the install link, and the in-app registration code apart, in both languages", () => {
+    expect(en.apply.steps[0]).toMatch(/this page shows that your request was received\. No confirmation email is sent/);
+    expect(en.apply.steps[1]).toMatch(/approves it after review, an approval email with a private installer link/);
+    expect(en.apply.steps[1]).toMatch(/How long approval and sending take is not fixed/);
+    expect(en.apply.steps[2]).toMatch(/After installing.*one-time registration code.*‘업데이트 확인…’ \(Check for Updates\) in the app/);
+    expect(ko.apply.steps[0]).toMatch(/접수 완료가 표시됩니다\. 접수 확인 메일은 따로 보내지 않습니다/);
+    expect(ko.apply.steps[1]).toMatch(/검토해 승인하면.*승인 안내와 유효 기간이 있는 비공개 설치 링크/);
+    expect(ko.apply.steps[1]).toMatch(/걸리는 시간은 정해져 있지 않습니다/);
+    expect(ko.apply.steps[2]).toMatch(/설치한 뒤 앱의 ‘업데이트 확인…’에서.*8자리 일회용 등록 코드/);
   });
 
-  it("says nothing about a one-time install link until the server enforces it", () => {
-    const copy = JSON.stringify([en.apply, ko.apply]);
-    expect(copy).not.toMatch(/one-time|single-use|\bonce\b|한 번만|1회|일회/i);
+  it("calls only the registration code one-time, never the install link", () => {
+    for (const step of [...en.apply.steps, ...ko.apply.steps, ...Object.values(en.apply.form), ...Object.values(ko.apply.form)]) {
+      if (typeof step !== "string" || !/install(er)? link|설치 링크/i.test(step)) continue;
+      expect(step).not.toMatch(/one-time|single-use|\bonce\b|한 번만|1회|일회/i);
+    }
+  });
+
+  it("points people who already use Nokka to the update notice before the form", () => {
+    const { container } = render(<ApplicationSection dict={ko.apply} locale="ko" />);
+    const link = screen.getByRole("link", { name: "업데이트 안내 보기" });
+    expect(link).toHaveAttribute("href", "/ko/updates");
+    expect(
+      link.compareDocumentPosition(container.querySelector("form")!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it("points people who already use Nokka to the app's update check in both languages", () => {

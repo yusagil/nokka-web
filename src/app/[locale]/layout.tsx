@@ -53,11 +53,15 @@ export async function generateMetadata({
   };
 }
 
+// The app's canvas color in each appearance (NokkaColor canvas), so the browser's own bars match the page.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0E0E10",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EDECE3" },
+    { media: "(prefers-color-scheme: dark)", color: "#252722" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default async function LocaleLayout({
@@ -75,32 +79,16 @@ export default async function LocaleLayout({
 
   const dict = await getDictionary(locale);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Nokka",
-    operatingSystem: "macOS 14 or later",
-    softwareRequirements: "Apple silicon Mac, macOS 14 Sonoma or later",
-    applicationCategory: "BusinessApplication",
-    url: `${SITE_URL}/${locale}`,
-    inLanguage: locale,
-    description: dict.meta.description,
-  };
-
   return (
-    <html lang={locale} className="h-full antialiased">
+    <html lang={locale} className="nk h-full antialiased">
       <body className="flex min-h-full flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[10px] focus:bg-accent-strong focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-nk-control focus:bg-nk-action focus:px-4 focus:py-2.5 focus:text-nk-on-action"
         >
           {dict.skipToContent}
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
       </body>
     </html>
   );

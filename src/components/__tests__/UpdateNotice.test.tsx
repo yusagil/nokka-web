@@ -38,7 +38,8 @@ describe("UpdateNotice", () => {
     const steps = within(within(region).getAllByRole("list")[0]).getAllByRole("listitem");
     expect(steps).toHaveLength(4);
     expect(steps[0]).toHaveTextContent("‘업데이트 확인…’");
-    expect(steps[0]).toHaveTextContent("환경설정 › 일반의 ‘업데이트 등록’에서 ‘등록…’");
+    expect(steps[0]).toHaveTextContent("설정 › 앱·단축키의 ‘업데이트 등록’에서 ‘등록…’");
+    expect(steps[0]).toHaveTextContent("이전 버전에서는 환경설정 › 일반에 있습니다.");
     expect(steps[1]).toHaveTextContent("사용 신청 때 쓴 이메일을 입력하고 ‘코드 받기’");
     expect(steps[2]).toHaveTextContent("운영팀이 업데이트를 승인한 신청 이메일이면 8자리 일회용 코드");
     expect(steps[2]).toHaveTextContent("요청한 Mac의 그 앱에서");
@@ -79,11 +80,14 @@ describe("UpdateNotice", () => {
     expect(copy).not.toMatch(/\.(dmg|zip|pkg)\b|releases|다운로드|download/i);
   });
 
-  it("offers approved users a private, time-limited installer link sent separately, with no link on the page", () => {
+  it("puts the first private, time-limited installer link in the approval email and keeps a new one apart, with no link on the page", () => {
     render(<UpdateNotice dict={ko.updates} locale="ko" />);
     const region = screen.getByRole("region", { name: "설치 파일이 필요하다면" });
     expect(region).toHaveTextContent(
-      "업데이트가 승인된 사용자에게는 유효 기간이 있는 비공개 설치 링크를 따로 전달합니다."
+      "처음 승인될 때 받는 승인 안내 메일에 유효 기간이 있는 비공개 설치 링크가 들어 있습니다."
+    );
+    expect(region).toHaveTextContent(
+      "그 링크의 기한이 지났거나 다시 설치해야 한다면 승인 안내 메일에 회신해 새 링크를 요청하세요."
     );
     expect(region).toHaveTextContent("이 페이지에는 설치 파일이나 설치 링크가 없습니다.");
     expect(region).toHaveTextContent("받은 링크는 유효 기간 안에 쓰고, 다른 사람과 공유하지 마세요.");
@@ -92,15 +96,18 @@ describe("UpdateNotice", () => {
     expect(region).toHaveTextContent("설치한 뒤 ‘업데이트 확인…’에서 등록 화면이 열리면 위 순서대로 이 Mac을 등록하세요.");
     expect(en.updates.installer.body[2]).toMatch(/After installing, if ‘업데이트 확인…’ \(Check for Updates\) shows the registration screen, register/);
     expect(within(region).queryByRole("link")).toBeNull();
-    expect(en.updates.installer.body[1]).toMatch(/private installer link, valid for a limited time, separately/);
+    expect(en.updates.installer.body[1]).toMatch(
+      /the approval email includes a private installer link, valid for a limited time\. If that link has expired or you need to install again, reply to the approval email to ask for a new link/
+    );
   });
 
-  it("names no delivery channel, request route or automatic sending, which do not exist yet", () => {
+  it("names the approval email as the only channel and promises no timing or automatic sending", () => {
     for (const dict of [ko.updates, en.updates]) {
-      expect(strings(dict.installer).join("\n")).not.toMatch(
-        /GitHub|이메일|메일|문의|요청|신청|자동|즉시|email|contact|issue|\bform\b|request|automatic|instant/i
-      );
+      const installer = strings(dict.installer).join("\n");
+      expect(installer).not.toMatch(/GitHub|문의|신청|자동|즉시|바로|contact|issue|\bform\b|automatic|instant|immediately|right away/i);
     }
+    expect(ko.updates.installer.body[1]).toMatch(/보내는 시점은 정해져 있지 않습니다/);
+    expect(en.updates.installer.body[1]).toMatch(/with no set time/);
   });
 
   it("makes no promise about requesting access again", () => {
@@ -131,6 +138,7 @@ describe("UpdateNotice", () => {
       "업데이트 확인…",
       "등록…",
       "업데이트 등록",
+      "앱·단축키",
       "코드 받기",
       "등록",
       "이 Mac에 등록됨",
