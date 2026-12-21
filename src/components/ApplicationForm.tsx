@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Dictionary, Locale } from "@/dictionaries";
 import {
   APPLICATIONS_ENDPOINT,
@@ -14,6 +14,11 @@ import { withAppLabels } from "./appLabels";
 
 // Past this, the request may or may not have been stored, so the form says it couldn't confirm it.
 const TIMEOUT_MS = 20_000;
+
+// False in the server HTML and until hydration, true once React runs in the browser. Without JavaScript the form stays
+// disabled: a native submit would post form fields the JSON endpoint refuses (415) and leave the page.
+const noSubscription = () => () => {};
+const useHydrated = () => useSyncExternalStore(noSubscription, () => true, () => false);
 
 type FormDict = Dictionary["apply"]["form"];
 type Status = "idle" | "submitting" | "failed" | "done";
@@ -62,16 +67,29 @@ export default function ApplicationForm({ dict, locale, className = "" }: Applic
   const nameInput = useRef<HTMLInputElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
   const doneHeading = useRef<HTMLHeadingElement>(null);
+  const hydrated = useHydrated();
+  // Bumped each time field errors are shown, also when they are the same as before: focus moves and the message is
+  // announced after the errors and their aria-describedby are in the DOM, even when focus is already on that field.
+  const [errorRound, setErrorRound] = useState(0);
+  const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
     if (status === "done") doneHeading.current?.focus();
   }, [status]);
 
+  useEffect(() => {
+    if (errorRound === 0) return;
+    if (fieldErrors.name) nameInput.current?.focus();
+    else if (fieldErrors.email) emailInput.current?.focus();
+    // Only a new round moves focus: typing that clears an error must not pull focus back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errorRound]);
+
   const showFieldErrors = (messages: Messages) => {
     setStatus("idle");
     setFieldErrors(messages);
-    if (messages.name) nameInput.current?.focus();
-    else if (messages.email) emailInput.current?.focus();
+    setAnnouncement(messages.name ?? messages.email ?? "");
+    setErrorRound((round) => round + 1);
   };
 
   const fail = (message: string) => {
@@ -92,6 +110,7 @@ export default function ApplicationForm({ dict, locale, className = "" }: Applic
 
     pending.current = true;
     setFieldErrors({});
+    setAnnouncement("");
     setStatus("submitting");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -143,24 +162,30 @@ export default function ApplicationForm({ dict, locale, className = "" }: Applic
       <p role="status" className="sr-only">
         {submitting ? dict.submitting : ""}
       </p>
+      {/* One region that stays in the DOM; each round changes its text (a no-break space on every other round), so the
+          same message is announced again when focus is already on the field that is still wrong. Emptied once the
+          errors are fixed or a valid request goes out, so no old error is left before the confirmation. */}
+      <p aria-live="assertive" className="sr-only">
+        {announcement ? announcement + (errorRound % 2 === 0 ? "\u00a0" : "") : ""}
+      </p>
 
       {status === "done" ? (
-        <div className="rounded-[14px] border border-line bg-surface p-6 text-center md:p-8">
+        <div className="rounded-nk-window border border-nk-line bg-nk-paper p-6 text-center shadow-nk md:p-8">
           <h3
             ref={doneHeading}
             tabIndex={-1}
-            className="text-xl font-semibold text-fg focus:outline-none"
+            className="text-xl font-semibold text-nk-ink focus:outline-none"
           >
             {dict.doneHeading}
           </h3>
-          <p className="mt-2 text-pretty leading-relaxed text-fg-muted">{dict.doneBody}</p>
-          <p className="mt-2 text-pretty leading-relaxed text-fg-muted">
+          <p className="mt-2 text-pretty leading-relaxed text-nk-secondary">{dict.doneBody}</p>
+          <p className="mt-2 text-pretty leading-relaxed text-nk-secondary">
             {withAppLabels(dict.doneExisting, locale)}
           </p>
           {/* The same text for a new or a repeated request, and a link that carries nothing from the form. */}
           <a
             href={`/${locale}/updates`}
-            className="mt-4 inline-flex min-h-11 items-center text-[15px] font-medium text-accent-text underline underline-offset-4"
+            className="mt-4 inline-flex min-h-11 items-center font-semibold text-nk-accent underline underline-offset-4"
           >
             {dict.doneLink}
           </a>
@@ -172,78 +197,86 @@ export default function ApplicationForm({ dict, locale, className = "" }: Applic
           noValidate
           onSubmit={handleSubmit}
           aria-busy={submitting}
-          className="space-y-5 rounded-[14px] border border-line bg-surface p-5 text-left md:p-6"
+          className="rounded-nk-window border border-nk-line bg-nk-paper p-5 text-left shadow-nk md:p-6"
         >
-          <div>
-            <label htmlFor={`${id}-name`} className="text-sm font-medium text-fg">
-              {dict.nameLabel}
-            </label>
-            <input
-              ref={nameInput}
-              id={`${id}-name`}
-              name="name"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
-              }}
-              aria-invalid={fieldErrors.name ? true : undefined}
-              aria-describedby={fieldErrors.name ? `${id}-name-error` : undefined}
-              className="mt-2 h-12 w-full rounded-[10px] border border-line bg-bg px-4 text-base text-fg aria-[invalid=true]:border-accent"
-            />
-            {fieldErrors.name && (
-              <p id={`${id}-name-error`} className="mt-2 text-sm text-accent-text">
-                {fieldErrors.name}
+          <fieldset disabled={!hydrated} className="m-0 min-w-0 space-y-5 border-0 p-0">
+            <div>
+              <label htmlFor={`${id}-name`} className="font-semibold text-nk-ink">
+                {dict.nameLabel}
+              </label>
+              <input
+                ref={nameInput}
+                id={`${id}-name`}
+                name="name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) {
+                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                    setAnnouncement(fieldErrors.email ?? "");
+                  }
+                }}
+                aria-invalid={fieldErrors.name ? true : undefined}
+                aria-describedby={fieldErrors.name ? `${id}-name-error` : undefined}
+                className="mt-2 h-12 w-full rounded-nk-control border border-nk-edge bg-nk-paper px-4 text-base text-nk-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-nk-error disabled:opacity-60"
+              />
+              {fieldErrors.name && (
+                <p id={`${id}-name-error`} className="mt-2 text-sm font-medium text-nk-error">
+                  {fieldErrors.name}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor={`${id}-email`} className="font-semibold text-nk-ink">
+                {dict.emailLabel}
+              </label>
+              <input
+                ref={emailInput}
+                id={`${id}-email`}
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                    setAnnouncement(fieldErrors.name ?? "");
+                  }
+                }}
+                aria-invalid={fieldErrors.email ? true : undefined}
+                aria-describedby={fieldErrors.email ? `${id}-email-error` : undefined}
+                className="mt-2 h-12 w-full rounded-nk-control border border-nk-edge bg-nk-paper px-4 text-base text-nk-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-nk-error disabled:opacity-60"
+              />
+              {fieldErrors.email && (
+                <p id={`${id}-email-error`} className="mt-2 text-sm font-medium text-nk-error">
+                  {fieldErrors.email}
+                </p>
+              )}
+            </div>
+
+            <p className="text-sm leading-relaxed text-nk-muted">{dict.purpose}</p>
+
+            {formError && (
+              <p role="alert" className="rounded-nk-control bg-nk-error-surface px-3 py-2 text-sm font-medium text-nk-error">
+                {formError}
               </p>
             )}
-          </div>
 
-          <div>
-            <label htmlFor={`${id}-email`} className="text-sm font-medium text-fg">
-              {dict.emailLabel}
-            </label>
-            <input
-              ref={emailInput}
-              id={`${id}-email`}
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
-              }}
-              aria-invalid={fieldErrors.email ? true : undefined}
-              aria-describedby={fieldErrors.email ? `${id}-email-error` : undefined}
-              className="mt-2 h-12 w-full rounded-[10px] border border-line bg-bg px-4 text-base text-fg aria-[invalid=true]:border-accent"
-            />
-            {fieldErrors.email && (
-              <p id={`${id}-email-error`} className="mt-2 text-sm text-accent-text">
-                {fieldErrors.email}
-              </p>
-            )}
-          </div>
-
-          <p className="text-sm leading-relaxed text-fg-subtle">{dict.purpose}</p>
-
-          {formError && (
-            <p role="alert" className="text-sm text-accent-text">
-              {formError}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            aria-disabled={submitting}
-            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-accent-strong px-7 text-base font-medium text-white shadow-sm transition-colors duration-150 hover:bg-accent-stronger aria-disabled:cursor-wait aria-disabled:opacity-70"
-          >
-            {submitting ? dict.submitting : dict.submit}
-          </button>
+            <button
+              type="submit"
+              aria-disabled={submitting}
+              className="inline-flex h-12 w-full items-center justify-center rounded-nk-control bg-nk-action px-7 text-base font-semibold text-nk-on-action transition-colors duration-150 hover:bg-nk-action-hover aria-disabled:cursor-wait aria-disabled:opacity-70 disabled:opacity-60"
+            >
+              {submitting ? dict.submitting : dict.submit}
+            </button>
+          </fieldset>
         </form>
       )}
     </div>

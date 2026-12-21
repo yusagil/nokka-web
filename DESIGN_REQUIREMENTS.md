@@ -1,6 +1,73 @@
 # Nokka — Landing Page Design Requirements
 
+## 0. Current standard (2026-12 refresh)
+
+This section is the standard for the public pages (`/en`, `/ko`, `/{locale}/updates`) and the private install page
+(`/install`). Where an older section below disagrees (dark-only palette, download buttons, screenshot list, “real UI
+only”), this section wins; those places carry a note. The admin pages (`/admin/**`) keep the dark tokens of §7.
+
+Source of truth is the Nokka app at a given commit (this refresh: `a976dc1`): its design system
+(`Nokka/UI/DesignSystem/NokkaColor.swift`, `NokkaTypography.swift`, `NokkaMetrics.swift`,
+`Nokka/Resources/Assets.xcassets/DesignSystem/`), its brand package (`docs/assets/brand/nokka-logo/`) and its Swift
+screens for wording. Swift screens, behavior, color assets and tests come before `Design.md` or README prose.
+
+### Color
+
+Light and dark follow the system (`prefers-color-scheme`); `prefers-contrast: more` takes the app's High Contrast
+values. Tokens are `--nk-*` in `src/app/globals.css`, utilities `bg-nk-*`, `text-nk-*`, `border-nk-*`, applied on
+pages whose `<html>` has `class="nk"`. Light / dark:
+
+| Role | Token | Light / Dark | Use |
+|---|---|---|---|
+| canvas · paper | `nk-canvas`, `nk-paper` | `#EDECE3 / #252722` · `#FFFDF7 / #2D302B` | page; documents, forms, cards |
+| sidebar · audio · selected | `nk-sidebar`, `nk-audio`, `nk-selected` | `#F7F8F3 / #20231F` · `#ECF0E4 / #202E27` · `#DEE8DC / #33453B` | quiet bands, example screens, chips |
+| ink · secondary · muted | `nk-ink`, `nk-secondary`, `nk-muted` | `#19231E / #EFF0E9` · `#47574C / #BDC2B7` · `#58675B / #A6AFA2` | headings · body · captions |
+| line · edge | `nk-line`, `nk-edge` | `#CCD0C3 / #51584F` · `#788577 / #7C8779` | decorative dividers · input and control borders |
+| action · on-action | `nk-action`, `nk-on-action` | `#244F40 / #E8ECE3` · `#FFFFFF / #17251E` | request, register, install buttons and their text |
+| accent | `nk-accent`, `nk-focus` | `#2A6B57 / #8FC2AE` | links, selected, “on/detected”, focus outline |
+| live | `nk-live` | `#E4572E` | only the recording dot and the playback line; never text |
+| error | `nk-error`, `nk-error-surface` | `#8C342B / #F3AD9E` · `#FCF1EC / #382925` | field and form errors, with their own sentence |
+
+Checked contrast: ink, secondary and muted text are 4.5:1 or more on every surface in both themes; `nk-edge` and the
+focus outline are 3:1 or more on canvas and paper; on-action on action is 9:1 or more. No glow, gradient or
+vermilion button remains on public pages.
+
+### Type, shape, targets
+
+Pretendard 400/500/600 when installed on the device, without a web font request; then Apple SD Gothic Neo, Noto Sans
+KR and system-ui (`--font-nk`). The app's three OTF files (about 4.7 MB) are not shipped. Times use tabular figures.
+Body text 16px or more; controls 44px tall or more. Corners 5 (fields), 6 (controls) and 12px (windows, cards).
+Spacing follows the 4–24px steps of `NokkaMetrics`.
+
+### Brand
+
+The web lockup (`public/brand/logo.svg`, `logo-on-dark.svg`, from the app's `docs/assets/brand/nokka-logo/web/`)
+already contains the word Nokka: never set the name beside it. The three-line symbol is used only at 40px or more;
+smaller places use the glyph (`public/brand/glyph*.svg` in the footer, `src/app/icon.svg` from `favicon.svg`). `src/app/favicon.ico` wraps the 32px PNG,
+`src/app/apple-icon.png` is the 180px touch icon. `public/icon.png`, `public/nokka-mark.png` and `public/logo.png` keep
+their URLs with the new brand. OG images (`public/og-en.png`, `og-ko.png`) are 1200×630, one per language, with the hero line and an example
+window, and their alt text in `meta.ogAlt`.
+
+### Layout
+
+Home: one generous column for the title, the request button and the product screen; then each step's text paired
+with its screen (text first, screen after it on narrow screens). Four steps: record, transcribe, minutes, find again.
+The data-path table and its narrow-screen list are built from the same rows.
+
+### App screens
+
+Product screens are either renders from the app's preview tests with synthetic data (record the input commit, test
+name, output file, pixel size and SHA-256), or, until such renders are made, HTML drawings of the screen built from the
+app's own Korean labels (`src/components/examples/`). Either way every screen carries an “Example” badge and the
+English page says it is the Korean app; drawn screens are one `role="img"` with alt text in the page's language and
+their app text marked `lang="ko"`. Renders of an older app (`public/screens/`, up to `dc89958`) are not shown as the
+current app. Real meetings, accounts and production screens are never used.
+
+---
+
 ## 1. Visual Identity
+
+> Superseded for public pages by §0 (system light/dark, app tokens). Kept for the admin pages' dark theme.
 
 ### Color Palette (Dark Mode First)
 
@@ -43,7 +110,7 @@ The palette is built around a warm "recording" accent against a deep, cool-neutr
 
 #### Light Mode Override (Optional, Phase 2)
 
-Not in scope for v1. The dark theme IS the brand. If added later, keep the same accent red and flip backgrounds to `#FAFAFA` / `#FFFFFF`.
+Superseded by §0: public pages follow the system's light and dark appearance with the app's tokens.
 
 ---
 
@@ -286,6 +353,9 @@ Shadows are minimal and only used to create layering — never for decoration. O
 
 ### Download / CTA Section
 
+> Superseded: the site has no download button or public installer. The last section is the access request
+> (`#apply`); existing users reach `/{locale}/updates` from the footer and the request section.
+
 **Layout**: Centered, focused. This is the final push — keep it clean.
 
 **Heading**: "Ready to record?" — `--text-h1`, centered
@@ -466,6 +536,9 @@ When `prefers-reduced-motion: reduce` is active:
 
 ### Screenshots Needed
 
+> Superseded by §0 “App screens”: renders from the app's preview tests with synthetic data, or labelled HTML
+> drawings until those exist.
+
 1. **Hero screenshot**: Full app in recording mode — floating control bar visible over a desktop, showing region selection or active recording state. 2880x1800 (Retina) minimum.
 2. **Full Screen mode**: Screenshot showing the full-screen recording indicator and control bar.
 3. **Region Select mode**: Screenshot showing the region selection overlay with drag handles.
@@ -488,11 +561,16 @@ When `prefers-reduced-motion: reduce` is active:
 - Needed icons: Key/lock-open, Mac/desktop, Feather, Download arrow, Swift logo, GitHub mark
 - Prefer inline SVGs for performance and color control
 
-### No illustrations. No abstract graphics. Real UI only.
+### No illustrations. No abstract graphics. App screens only.
+
+Drawn app screens (§0) are reproductions of the app's own screens, labelled as examples; they are not illustrations.
 
 ---
 
 ## 7. Design System Tokens
+
+> The colors below are the admin pages' dark tokens (`@theme` in `src/app/globals.css`: `bg`, `surface`, `fg`, …).
+> Public and install pages use the `nk-*` tokens of §0.
 
 ### Colors
 

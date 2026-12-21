@@ -11,6 +11,7 @@ import {
   type InstallSessionResult,
 } from "@/lib/update-packages/install-contracts";
 import { replaceEntry, startDownload } from "./entry";
+import { withAppLabels } from "../appLabels";
 
 /** What a link opens: the session answer without `ok`. */
 type Link = Omit<InstallSessionResult, "ok">;
@@ -365,6 +366,11 @@ export default function InstallLinkPage() {
   const token = useRef<string | null>(null);
   // Only the answer for the link read last is shown; an earlier one still in flight is dropped.
   const latest = useRef(0);
+  // Downloads shown as the result of the person's own request (a press that opened it, a check again that found it, a
+  // download asked for), and the last one whose panel took focus. Counted only when that result is shown, so a failed
+  // request leaves nothing pending, and a page shown again (reload, back, forward) restores state without taking focus.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const [focusHandled, setFocusHandled] = useState(0);
   // Effects run twice in development; the first fragment is read and removed once.
   const started = useRef(false);
 
@@ -463,6 +469,9 @@ export default function InstallLinkPage() {
     setState({ kind: "checking" });
     const next = await stillOpen(link);
     if (latest.current !== request) return;
+    // Only this check's own result, and only a download shown, takes focus: a failed check leaves nothing pending
+    // that a later automatic check (a page shown again) could claim.
+    if (next.kind === "ready") setFocusRequest((n) => n + 1);
     setState(next);
     remember(next);
   }
@@ -470,22 +479,23 @@ export default function InstallLinkPage() {
   /** Asks the browser to download the link this browser holds; in a click, also the person's own. */
   function download(link: Link) {
     startDownload(installDownloadPath(link.ref), fileName(link));
+    setFocusRequest((n) => n + 1);
     setState({ kind: "ready", link, requested: true });
   }
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12 md:py-16">
-      <h1 className="text-2xl font-semibold text-fg">
+      <h1 className="text-2xl font-semibold text-nk-ink">
         {copy.title}
-        <span lang="en" className="mt-1 block text-base font-normal text-fg-muted">
-          {copy.titleEn}
+        <span lang="en" className="mt-1 block text-base font-normal text-nk-secondary">
+          {withAppLabels(copy.titleEn, "en")}
         </span>
       </h1>
 
       <noscript>
-        <p className="mt-6 text-fg">{copy.noscript}</p>
-        <p lang="en" className="text-sm text-fg-muted">
-          {copy.noscriptEn}
+        <p className="mt-6 text-nk-ink">{copy.noscript}</p>
+        <p lang="en" className="text-sm text-nk-secondary">
+          {withAppLabels(copy.noscriptEn, "en")}
         </p>
       </noscript>
 
@@ -504,9 +514,9 @@ export default function InstallLinkPage() {
         <button
           type="button"
           onClick={press}
-          className="mt-4 inline-flex h-11 items-center justify-center rounded-full border border-line px-6 text-sm font-medium text-fg transition-colors duration-100 hover:bg-surface-2"
+          className="mt-4 inline-flex h-11 items-center justify-center rounded-nk-control border border-nk-edge bg-nk-paper px-6 text-sm font-semibold text-nk-ink transition-colors duration-100 hover:bg-nk-control"
         >
-          {copy.retry}
+          <Bilingual label={copy.retry} />
         </button>
       )}
 
@@ -514,14 +524,22 @@ export default function InstallLinkPage() {
         <button
           type="button"
           onClick={() => recheck(state.link)}
-          className="mt-4 inline-flex h-11 items-center justify-center rounded-full border border-line px-6 text-sm font-medium text-fg transition-colors duration-100 hover:bg-surface-2"
+          className="mt-4 inline-flex h-11 items-center justify-center rounded-nk-control border border-nk-edge bg-nk-paper px-6 text-sm font-semibold text-nk-ink transition-colors duration-100 hover:bg-nk-control"
         >
-          {copy.recheck}
+          <Bilingual label={copy.recheck} />
         </button>
       )}
 
       {(state.kind === "armed" || state.kind === "opening") && <Armed busy={state.kind === "opening"} onPress={press} />}
-      {state.kind === "ready" && <Ready link={state.link} requested={state.requested} onDownload={() => download(state.link)} />}
+      {state.kind === "ready" && (
+        <Ready
+          link={state.link}
+          requested={state.requested}
+          onDownload={() => download(state.link)}
+          takeFocus={focusRequest > focusHandled}
+          onFocused={() => setFocusHandled(focusRequest)}
+        />
+      )}
       {(state.kind === "armed" ||
         state.kind === "opening" ||
         state.kind === "ready" ||
@@ -531,79 +549,110 @@ export default function InstallLinkPage() {
   );
 }
 
+/** "한국어 (English)" with its English part marked, so the Korean page reads each part in its own language. */
+function Bilingual({ label }: { label: string }) {
+  const match = /^(.*\S)\s+(\([^()]*[A-Za-z][^()]*\))$/.exec(label);
+  if (!match) return <>{label}</>;
+  return (
+    <>
+      {match[1]} <span lang="en">{match[2]}</span>
+    </>
+  );
+}
+
 function Message({ ko, en }: { ko: string; en: string }) {
   return (
     <>
-      <p className="text-fg">{ko}</p>
-      <p lang="en" className="mt-1 text-sm text-fg-muted">
-        {en}
+      <p className="text-nk-ink">{ko}</p>
+      <p lang="en" className="mt-1 text-sm text-nk-secondary">
+        {withAppLabels(en, "en")}
       </p>
     </>
   );
 }
 
 const primary =
-  "mt-4 inline-flex h-11 items-center justify-center rounded-full bg-accent-strong px-6 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-stronger";
+  "mt-4 inline-flex h-11 items-center justify-center rounded-nk-control bg-nk-action px-6 text-sm font-semibold text-nk-on-action transition-colors duration-150 hover:bg-nk-action-hover";
 
 function Armed({ busy, onPress }: { busy: boolean; onPress: () => void }) {
   return (
-    <section className="mt-2 rounded-[14px] border border-line bg-surface p-4 md:p-5">
-      <p className="font-medium text-fg">{copy.armed}</p>
-      <p lang="en" className="mt-1 text-sm text-fg-muted">
-        {copy.armedEn}
+    <section className="mt-2 rounded-nk-window border border-nk-line bg-nk-paper p-4 shadow-nk md:p-5">
+      <p className="font-medium text-nk-ink">{copy.armed}</p>
+      <p lang="en" className="mt-1 text-sm text-nk-secondary">
+        {withAppLabels(copy.armedEn, "en")}
       </p>
-      <p className="mt-3 text-sm text-fg-muted">{copy.once}</p>
-      <p lang="en" className="mt-1 text-sm text-fg-subtle">
-        {copy.onceEn}
+      <p className="mt-3 text-sm text-nk-secondary">{copy.once}</p>
+      <p lang="en" className="mt-1 text-sm text-nk-muted">
+        {withAppLabels(copy.onceEn, "en")}
       </p>
       <button type="button" onClick={onPress} disabled={busy} className={`${primary} disabled:opacity-60`}>
-        {copy.download}
+        <Bilingual label={copy.download} />
       </button>
-      <p className="mt-4 text-sm text-fg-muted">{copy.share}</p>
-      <p lang="en" className="text-sm text-fg-subtle">
-        {copy.shareEn}
+      <p className="mt-4 text-sm text-nk-secondary">{copy.share}</p>
+      <p lang="en" className="text-sm text-nk-muted">
+        {withAppLabels(copy.shareEn, "en")}
       </p>
     </section>
   );
 }
 
-function Ready({ link, requested, onDownload }: { link: Link; requested: boolean; onDownload: () => void }) {
+function Ready({
+  link,
+  requested,
+  onDownload,
+  takeFocus = false,
+  onFocused,
+}: {
+  link: Link;
+  requested: boolean;
+  onDownload: () => void;
+  /** Set when this panel is the result of a request the person just made (it replaced the button they pressed): focus
+   * moves to it once, so the result is read; `onFocused` marks that request handled. */
+  takeFocus?: boolean;
+  onFocused?: () => void;
+}) {
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!takeFocus) return;
+    panel.current?.focus();
+    onFocused?.();
+  }, [takeFocus, onFocused]);
   const until = new Date(link.expiresAt);
   const size = `${(link.byteLength / 1048576).toFixed(1)} MB`;
   if (!link.singleTransfer) {
     return (
-      <section className="mt-2 rounded-[14px] border border-line bg-surface p-4 md:p-5">
-        <p className="font-medium text-fg">{copy.summary(link.version, link.build, size)}</p>
-        <p className="mt-2 text-sm text-fg-muted">{copy.until(`${formatKo.format(until)} (KST)`)}</p>
-        <p lang="en" className="mt-1 text-sm text-fg-subtle">
-          {copy.untilEn(`${formatEn.format(until)} KST`)}
+      <section ref={panel} tabIndex={-1} className="mt-2 rounded-nk-window border border-nk-line bg-nk-paper p-4 shadow-nk focus:outline-none md:p-5">
+        <p className="font-medium text-nk-ink">{copy.summary(link.version, link.build, size)}</p>
+        <p className="mt-2 text-sm text-nk-secondary">{copy.until(`${formatKo.format(until)} (KST)`)}</p>
+        <p lang="en" className="mt-1 text-sm text-nk-muted">
+          {withAppLabels(copy.untilEn(`${formatEn.format(until)} KST`), "en")}
         </p>
         {/* An ordinary download link: the browser's own download and resume work with the link's cookie. */}
         <a href={installDownloadPath(link.ref)} download={fileName(link)} className={primary}>
-          {copy.download}
+          <Bilingual label={copy.download} />
         </a>
       </section>
     );
   }
   return (
-    <section className="mt-2 rounded-[14px] border border-line bg-surface p-4 md:p-5">
-      <p className="font-medium text-fg">{copy.summary(link.version, link.build, size)}</p>
-      <p className="mt-2 text-sm text-fg">{requested ? copy.requested : copy.waiting}</p>
-      <p lang="en" className="mt-1 text-sm text-fg-muted">
-        {requested ? copy.requestedEn : copy.waitingEn}
+    <section ref={panel} tabIndex={-1} className="mt-2 rounded-nk-window border border-nk-line bg-nk-paper p-4 shadow-nk focus:outline-none md:p-5">
+      <p className="font-medium text-nk-ink">{copy.summary(link.version, link.build, size)}</p>
+      <p className="mt-2 text-sm text-nk-ink">{requested ? copy.requested : copy.waiting}</p>
+      <p lang="en" className="mt-1 text-sm text-nk-secondary">
+        {withAppLabels(requested ? copy.requestedEn : copy.waitingEn, "en")}
       </p>
-      <p className="mt-2 text-sm text-fg-muted">{copy.startedOnce}</p>
-      <p lang="en" className="mt-1 text-sm text-fg-subtle">
-        {copy.startedOnceEn}
+      <p className="mt-2 text-sm text-nk-secondary">{copy.startedOnce}</p>
+      <p lang="en" className="mt-1 text-sm text-nk-muted">
+        {withAppLabels(copy.startedOnceEn, "en")}
       </p>
       {requested ? (
         // An ordinary download link: a click is the person's own, whatever the browser allowed the press.
         <a href={installDownloadPath(link.ref)} download={fileName(link)} className={primary}>
-          {copy.notStarted}
+          <Bilingual label={copy.notStarted} />
         </a>
       ) : (
         <button type="button" onClick={onDownload} className={primary}>
-          {copy.download}
+          <Bilingual label={copy.download} />
         </button>
       )}
     </section>
@@ -613,20 +662,20 @@ function Ready({ link, requested, onDownload }: { link: Link; requested: boolean
 function Steps() {
   return (
     <section className="mt-6">
-      <h2 className="text-base font-semibold text-fg">{copy.stepsTitle}</h2>
-      <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm text-fg-muted">
+      <h2 className="text-base font-semibold text-nk-ink"><Bilingual label={copy.stepsTitle} /></h2>
+      <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm text-nk-secondary">
         {copy.steps.map(([ko, en]) => (
           <li key={ko}>
-            <p className="text-fg">{ko}</p>
-            <p lang="en" className="text-fg-subtle">
-              {en}
+            <p className="text-nk-ink">{ko}</p>
+            <p lang="en" className="text-nk-muted">
+              {withAppLabels(en, "en")}
             </p>
           </li>
         ))}
       </ol>
-      <p className="mt-4 text-sm text-fg-muted">{copy.registered}</p>
-      <p lang="en" className="text-sm text-fg-subtle">
-        {copy.registeredEn}
+      <p className="mt-4 text-sm text-nk-secondary">{copy.registered}</p>
+      <p lang="en" className="text-sm text-nk-muted">
+        {withAppLabels(copy.registeredEn, "en")}
       </p>
     </section>
   );

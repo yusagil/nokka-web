@@ -5,9 +5,17 @@ import ko from "@/dictionaries/ko.json";
 import Navbar from "../Navbar";
 
 describe("Navbar", () => {
-  it('renders the "Nokka" wordmark linking home', () => {
-    render(<Navbar dict={en.nav} locale="en" />);
-    expect(screen.getByRole("link", { name: "Nokka" })).toHaveAttribute("href", "/en");
+  it("links home with the brand lockup for each appearance, named by the link", () => {
+    const { container } = render(<Navbar dict={en.nav} locale="en" />);
+    const home = screen.getByRole("link", { name: "Nokka home" });
+    expect(home).toHaveAttribute("href", "/en");
+    const logos = [...home.querySelectorAll("img")];
+    expect(logos.map((img) => img.getAttribute("src"))).toEqual(["/brand/logo.svg", "/brand/logo-on-dark.svg"]);
+    expect(logos.map((img) => img.className)).toEqual(["dark:hidden", "hidden dark:block"]);
+    expect(logos.every((img) => img.getAttribute("alt") === "")).toBe(true);
+    // The wordmark already says Nokka: no text beside it, and no old mark
+    expect(home).toHaveTextContent("");
+    expect(container.innerHTML).not.toMatch(/nokka-mark\.png/);
   });
 
   it("links to the page sections", () => {
@@ -48,7 +56,7 @@ describe("Navbar", () => {
   it("leads back to the home page sections from another page and switches language on that page", () => {
     render(<Navbar dict={ko.nav} locale="ko" path="/updates" />);
     const nav = screen.getByRole("navigation", { name: "주 메뉴" });
-    expect(within(nav).getByRole("link", { name: "Nokka" })).toHaveAttribute("href", "/ko");
+    expect(within(nav).getByRole("link", { name: "Nokka 홈" })).toHaveAttribute("href", "/ko");
     expect(within(nav).getByRole("link", { name: "사용 흐름" })).toHaveAttribute("href", "/ko#how");
     expect(within(nav).getByRole("link", { name: "데이터 경로" })).toHaveAttribute("href", "/ko#privacy");
     expect(within(nav).getByRole("link", { name: "시작하기 전에" })).toHaveAttribute("href", "/ko#requirements");

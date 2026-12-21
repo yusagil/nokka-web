@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (DESIGN_REQUIREMENTS.md §7). Declared in @theme so Tailwind generates
- * utilities from them (bg-surface, text-fg-muted, border-line, max-w-content, ...).
+ * Admin tokens (DESIGN_REQUIREMENTS.md §7). The private admin pages keep this single dark theme as it was.
+ * Declared in @theme so Tailwind generates utilities from them (bg-surface, text-fg-muted, border-line, ...).
  * Text colors are tuned for WCAG AA on the dark surfaces: fg-subtle is 5.7:1 on bg,
  * white on accent-strong is 4.6:1, accent-text is 6.4:1 on bg.
  */
@@ -47,6 +47,124 @@
   }
 }
 
+/*
+ * Public and install tokens (DESIGN_REQUIREMENTS.md §0): the app's design system colors
+ * (Nokka/UI/DesignSystem/NokkaColor.swift, Assets.xcassets/DesignSystem/), light and dark following the system.
+ * Used on pages whose <html> carries class="nk". Utilities: bg-nk-canvas, text-nk-ink, border-nk-edge, ...
+ * Contrast (WCAG): ink, secondary and muted text are 4.5:1 or more on every surface in both themes; edge (input
+ * boundaries) and focus are 3:1 or more on canvas and paper; on-action on action is 9:1 or more. `live` marks only the
+ * recording dot and the playback line, never text.
+ */
+:root {
+  --nk-canvas: #edece3;
+  --nk-paper: #fffdf7;
+  --nk-sidebar: #f7f8f3;
+  --nk-control: #f4f5ef;
+  --nk-audio: #ecf0e4;
+  --nk-selected: #dee8dc;
+  --nk-ink: #19231e;
+  --nk-secondary: #47574c;
+  --nk-muted: #58675b;
+  --nk-line: #ccd0c3;
+  --nk-edge: #788577;
+  --nk-action: #244f40;
+  --nk-action-hover: #1d4235;
+  --nk-on-action: #ffffff;
+  --nk-accent: #2a6b57;
+  --nk-live: #e4572e;
+  --nk-error: #8c342b;
+  --nk-error-surface: #fcf1ec;
+  --nk-focus: #2a6b57;
+  --nk-shadow: 0 1px 2px rgb(25 35 30 / 0.06), 0 8px 24px rgb(25 35 30 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nk-canvas: #252722;
+    --nk-paper: #2d302b;
+    --nk-sidebar: #20231f;
+    --nk-control: #252b25;
+    --nk-audio: #202e27;
+    --nk-selected: #33453b;
+    --nk-ink: #eff0e9;
+    --nk-secondary: #bdc2b7;
+    --nk-muted: #a6afa2;
+    --nk-line: #51584f;
+    --nk-edge: #7c8779;
+    --nk-action: #e8ece3;
+    --nk-action-hover: #d6e2d7;
+    --nk-on-action: #17251e;
+    --nk-accent: #8fc2ae;
+    --nk-live: #e4572e;
+    --nk-error: #f3ad9e;
+    --nk-error-surface: #382925;
+    --nk-focus: #8fc2ae;
+    --nk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.28);
+  }
+}
+
+/* Increase Contrast: the app's High Contrast values for the tokens that carry them. */
+@media (prefers-contrast: more) {
+  :root {
+    --nk-ink: #0a110e;
+    --nk-secondary: #2f3d34;
+    --nk-muted: #3a4a40;
+    --nk-edge: #4f5c53;
+    --nk-action: #17382d;
+    --nk-accent: #1d5444;
+    --nk-focus: #1d5444;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --nk-ink: #ffffff;
+    --nk-secondary: #d8dcd3;
+    --nk-muted: #c4cabf;
+    --nk-edge: #a9b3a5;
+    --nk-action: #f5f8f1;
+    --nk-on-action: #0a110e;
+    --nk-accent: #a9d7c4;
+    --nk-focus: #a9d7c4;
+  }
+}
+
+@theme inline {
+  --color-nk-canvas: var(--nk-canvas);
+  --color-nk-paper: var(--nk-paper);
+  --color-nk-sidebar: var(--nk-sidebar);
+  --color-nk-control: var(--nk-control);
+  --color-nk-audio: var(--nk-audio);
+  --color-nk-selected: var(--nk-selected);
+  --color-nk-ink: var(--nk-ink);
+  --color-nk-secondary: var(--nk-secondary);
+  --color-nk-muted: var(--nk-muted);
+  --color-nk-line: var(--nk-line);
+  --color-nk-edge: var(--nk-edge);
+  --color-nk-action: var(--nk-action);
+  --color-nk-action-hover: var(--nk-action-hover);
+  --color-nk-on-action: var(--nk-on-action);
+  --color-nk-accent: var(--nk-accent);
+  --color-nk-live: var(--nk-live);
+  --color-nk-error: var(--nk-error);
+  --color-nk-error-surface: var(--nk-error-surface);
+  --color-nk-focus: var(--nk-focus);
+  --shadow-nk: var(--nk-shadow);
+}
+
+/*
+ * Type and shape (NokkaTypography.swift, NokkaMetrics.swift): Pretendard 400/500/600 when installed on the device,
+ * no web font request; the Korean system Gothic and system-ui otherwise. Radii 5, 6 and 12px.
+ */
+@theme {
+  --font-nk: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui,
+    -apple-system, sans-serif;
+  --radius-nk-field: 5px;
+  --radius-nk-control: 6px;
+  --radius-nk-window: 12px;
+  --container-nk: 1120px;
+}
+
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
@@ -60,6 +178,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html.nk {
+  color-scheme: light dark;
+}
+
+html.nk body {
+  background: var(--nk-canvas);
+  color: var(--nk-ink);
+  font-family: var(--font-nk);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+html.nk ::selection {
+  background: var(--nk-selected);
+  color: var(--nk-ink);
+}
+
 /* Korean wraps at word boundaries, not mid-word. */
 :lang(ko) {
   word-break: keep-all;
@@ -68,6 +203,11 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+html.nk :focus-visible {
+  outline: 2px solid var(--nk-focus);
   outline-offset: 2px;
 }
 

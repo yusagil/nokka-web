@@ -21,10 +21,19 @@ middleware).
 
 - Copy lives in `src/dictionaries/en.json` and `ko.json`. Both must have the same structure
   (`src/dictionaries/__tests__/dictionaries.test.ts` checks this, and that the copy makes no blanket
-  "100% local / no cloud" claims). Product facts come from the Nokka app repository's README and CHANGELOG.
-- App screens in `public/screens/` are renders from the app's preview tests with sample conversations.
-  Do not use screenshots of real recordings.
-- Design tokens are in `src/app/globals.css` (`@theme`), following `DESIGN_REQUIREMENTS.md`.
+  "100% local / no cloud" claims). Product facts come from the Nokka app repository at a named commit: its Swift
+  screens, behavior and tests first, then its README and CHANGELOG. The English page quotes the Korean app's labels as
+  ‘라벨’ (Translation); `withAppLabels` marks them `lang="ko"`.
+- App screens on the home page are HTML drawings built from the app's own labels (`src/components/examples/`), each
+  labelled as an example, until renders from the current app's preview tests are made (synthetic data only; record
+  the commit, test, file, pixel size and SHA-256). `public/screens/` holds renders of an older app and is not shown.
+  Do not use screenshots of real recordings, accounts or production screens.
+- Design tokens are in `src/app/globals.css`, following `DESIGN_REQUIREMENTS.md` §0: the public and install pages
+  follow the system's light and dark appearance with the app's colors (`nk-*`); the admin pages keep their dark
+  tokens. Brand files come from the app's `docs/assets/brand/nokka-logo/`: the lockups `logo*.svg`, `favicon.svg`
+  (`src/app/icon.svg`), `favicon-32.png` (inside `src/app/favicon.ico`) and `apple-touch-icon.png` from `web/`, and the
+  footer glyphs `public/brand/glyph*.svg` from `svg/nokka-glyph*.svg`. `public/icon.png`, `nokka-mark.png` and
+  `logo.png` keep their old URLs with the new brand.
 
 ## Access requests
 
@@ -305,8 +314,13 @@ The request must carry `Authorization: Bearer <CRON_SECRET>`.
 
 ## Download link
 
-The site has no download button or link to GitHub Releases for now. Releases themselves are unchanged; the app's
-update check still reads them. Build numbers and SHA-256 checksums belong in the release notes, not on the site.
+The site has no download button, public installer or link to GitHub Releases. Apps with update registration check
+for updates at `/api/updates/v1/appcast.xml` on this site (`NOKKA_UPDATE_FEED_URL` in the app's `project.yml`), and
+only once the Mac is registered (설정 › 앱·단축키 › 업데이트 등록; older versions: 환경설정 › 일반). Older app versions
+show a notice that opens `/{locale}/updates`. A new installer reaches people only through a private install link: first in
+the approval email, later as a new link the team issues by hand when someone replies for one (see "Approval mail"
+and "Private install links"). Build numbers and SHA-256 checksums belong
+in the release notes, not on the site.
 
 ## Release and QA runbook
 
@@ -393,7 +407,7 @@ do not label inherited functional evidence as a new test run. No new CI workflow
 ### 3. Check the browser flow before merging
 
 For code changes, use an isolated local/Preview environment with the candidate code. Check `/ko` and `/en`
-at desktop **1440 × 1000** and mobile **390 × 844** (four views). In every view verify the visible request
+at desktop **1440 × 1000** and mobile **390 × 844** (four views), each in the light and the dark appearance. In every view verify the visible request
 CTA reaches `#apply`, name/email labels and validation work, keyboard focus is usable, language links and
 section links work where shown, and content has no overlap or horizontal overflow. Desktop navigation
 and its CTA are intentionally hidden on mobile; the hero CTA remains available. Confirm there are no

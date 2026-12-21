@@ -11,8 +11,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0E0E10",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EDECE3" },
+    { media: "(prefers-color-scheme: dark)", color: "#252722" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function InstallLayout({
@@ -21,7 +24,7 @@ export default function InstallLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className="h-full antialiased">
+    <html lang="ko" className="nk h-full antialiased">
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

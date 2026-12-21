@@ -1,5 +1,6 @@
 import type { Dictionary, Locale } from "@/dictionaries";
 import ApplicationForm from "./ApplicationForm";
+import { withAppLabels } from "./appLabels";
 
 interface ApplicationSectionProps {
   dict: Dictionary["apply"];
@@ -12,44 +13,44 @@ export default function ApplicationSection({ dict, locale }: ApplicationSectionP
     <section
       id="apply"
       aria-labelledby="apply-heading"
-      className="relative overflow-hidden border-t border-line-subtle px-4 py-20 md:px-8 md:py-28"
+      className="border-t border-nk-line px-4 py-20 md:px-8 md:py-28"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(640px circle at 50% 50%, var(--color-accent-glow), transparent 70%)",
-        }}
-      />
-
-      <div className="relative mx-auto max-w-[480px] text-center">
+      <div className="mx-auto max-w-[520px] text-center">
         <h2
           id="apply-heading"
-          className="text-balance text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-fg md:text-[40px] md:leading-[1.15]"
+          className="text-balance text-[28px] font-semibold leading-[1.25] tracking-[-0.02em] text-nk-ink md:text-[38px] md:leading-[1.2]"
         >
           {dict.heading}
         </h2>
-        <p className="mt-4 text-pretty text-lg leading-relaxed text-fg-muted">{dict.intro}</p>
+        <p className="mt-4 text-pretty text-lg leading-relaxed text-nk-secondary">{dict.intro}</p>
 
         <div className="mt-8 text-left">
-          <h3 id="apply-steps-heading" className="text-base font-semibold text-fg">
+          <h3 id="apply-steps-heading" className="text-base font-semibold text-nk-ink">
             {dict.stepsHeading}
           </h3>
           <ol
             aria-labelledby="apply-steps-heading"
-            className="mt-3 list-decimal space-y-2 pl-6 marker:font-semibold marker:text-accent-text"
+            className="mt-3 list-decimal space-y-2 pl-6 marker:font-semibold marker:text-nk-accent"
           >
             {dict.steps.map((step) => (
-              <li key={step} className="pl-1 text-pretty text-[15px] leading-relaxed text-fg-muted">
-                {step}
+              <li key={step} className="pl-1 text-pretty leading-relaxed text-nk-secondary">
+                {withAppLabels(step, locale)}
               </li>
             ))}
           </ol>
+          <p className="mt-4 leading-relaxed text-nk-secondary">
+            {dict.existing}{" "}
+            <a
+              href={`/${locale}/updates`}
+              className="inline-flex min-h-11 items-center font-semibold text-nk-accent underline underline-offset-4"
+            >
+              {dict.existingLink}
+            </a>
+          </p>
         </div>
 
         <noscript>
-          <p className="mt-6 rounded-[10px] border border-line bg-surface p-4 text-[15px] text-fg-muted">
+          <p className="mt-6 rounded-nk-window border border-nk-line bg-nk-paper p-4 text-left text-nk-secondary">
             {dict.noscript}
           </p>
         </noscript>

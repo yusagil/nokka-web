@@ -1,147 +1,272 @@
 {
   "meta": {
     "title": "Nokka — Meeting recorder for Mac",
-    "description": "Nokka records meetings and, by default, transcribes them live with speaker labels right on your Mac. Connect your own Claude, OpenAI or ChatGPT account for minutes, and export to Markdown, Word, PDF, Hangul, Notion or Slack. macOS 14+, Apple silicon.",
-    "ogAlt": "Nokka's live transcript window with named speakers and notes"
+    "description": "Record a meeting and Nokka transcribes it live and separates speakers on your Mac by default. Notes left beside what was said, with their times, take you back to the moment. Minutes only when you connect your own account. macOS 14 or later, Apple silicon, Korean-language app.",
+    "ogAlt": "Nokka — Meeting recorder for Mac. The line “Record the meeting. Your Mac writes it down, speaker by speaker.” beside an example of the live transcript window"
   },
   "skipToContent": "Skip to content",
   "nav": {
     "label": "Main",
+    "home": "Nokka home",
     "how": "How it works",
     "privacy": "Data paths",
     "requirements": "Requirements",
     "apply": "Request access",
     "languageLabel": "Language"
   },
+  "example": {
+    "badge": "Example",
+    "note": "An illustration of the Korean-language app. The real screen may differ."
+  },
   "hero": {
     "eyebrow": "Meeting recorder for Mac",
-    "headline": "Record the meeting.\nYour Mac writes it down.",
-    "subheadline": "Nokka starts recording the moment you press the button, and by default transcribes and separates speakers on your Mac while people talk. Connect your own Claude, OpenAI or ChatGPT account only when you want minutes.",
+    "headline": "Record the meeting.\nYour Mac writes it down, speaker by speaker.",
+    "subheadline": "Live transcription and speaker separation run on your Mac by default. Notes you leave beside what was said, with their times, take you back to the moment to listen again. Minutes are optional: connect your own Claude, OpenAI or ChatGPT account when you want them.",
     "cta": "Request access",
     "secondary": "See how it works",
-    "meta": ["macOS 14 or later", "Apple silicon only", "App in Korean"],
-    "screenshotAlt": "Nokka's live transcript window. The speaker bar at the top has chips with pencil icons for 'Speaker 1' and a named participant; their lines run down the left, and the notes panel on the right holds a note taken at 00:01:05 that says the budget needs confirming. The interface is in Korean.",
-    "caption": "The live transcript window during a recording: click a speaker to name them, and take timestamped notes on the right. Sample conversation; the app's interface is in Korean."
+    "meta": [
+      "macOS 14 or later",
+      "Apple silicon only",
+      "App in Korean"
+    ],
+    "screenshotAlt": "Example of Nokka's live transcript window. The speaker bar at the top lists Speaker 1 and a speaker named Manager Park; three lines from the two of them are on the left, and the notes pane holds a note about confirming the budget, taken 1 minute 5 seconds into the recording.",
+    "caption": "The live transcript window while recording. Click a speaker to name them; a note typed in ‘내 메모’ (My notes) is saved with the time into the recording. The conversation is made up."
   },
   "how": {
     "eyebrow": "How it works",
-    "heading": "From recording to minutes, in one app",
-    "intro": "Record when the meeting starts, transcribe while people talk, tidy up when it ends.",
+    "heading": "From recording to finding it again, in four steps",
+    "intro": "Check your inputs and start recording; Nokka writes down what is said as you talk, drafts minutes when it ends, and before the next meeting finds the same decision in past records.",
     "steps": {
       "record": {
         "label": "Record",
-        "title": "Recording starts the moment you press it",
-        "description": "Nokka doesn't wait for the transcription model to download or get ready. Anything the live transcript missed, such as the part before the model was ready, is transcribed from the original audio on your Mac after you stop. Whichever transcription engine you use, no audio is sent for this.",
+        "title": "Choose how to start, and check the inputs first",
+        "description": "The preparation screen has two separate starts: ‘오디오 녹음 시작’ (Start audio recording) and ‘화면 녹화 준비…’ (Prepare screen recording…). Turn the microphone device and the computer's sound on or off one by one, see their permissions and signal, and listen ahead with ‘소리 점검’ (Sound check). Recording can start while the transcription model is still being prepared; gaps the live transcript was left with, like the opening before the model was ready, are transcribed from the original audio on your Mac after the recording ends, as far as that succeeds.",
         "points": [
-          "When Zoom, Microsoft Teams, Slack huddles, Webex, Discord or Google Meet in a browser start using the mic or speakers, Nokka offers to record. For each app, choose ask, record automatically, or never.",
-          "Record audio only, or the screen too (full screen, a region or a window). ⌘⇧R opens a chooser for the recording mode where your pointer is. Computer audio and microphone are switched on and off separately.",
-          "Check your sound before recording. While recording, Nokka watches for a dropped mic or silent computer audio, and carries on when the same earbuds reconnect.",
-          "Warnings show up where you're looking: the transcript window, the floating bar, the menu bar or a notification."
+          "With both the microphone and the computer's sound off, an audio recording can't start. The screen can still be recorded without sound.",
+          "The computer's sound is every app playing on this Mac. Even when a screen recording picks one window, the sound is from all apps.",
+          "When Zoom, Microsoft Teams, Slack huddles, Webex, Discord, Google Meet in a browser and others start using the microphone or speakers, Nokka detects a meeting; in a browser, a window title that looks like a meeting is needed too. For each app you choose ‘물어보기’ (Ask), ‘자동 녹화’ (Record automatically) or ‘녹화 안 함’ (Don't record).",
+          "If the ‘물어보기’ (Ask) card shows a 5-second countdown and you pick nothing while the call goes on, an audio recording may start. A card without a countdown closes without recording if you pick nothing."
         ],
-        "imageAlt": "Nokka's main window while recording. Below the timer, a notice reads 'transcription model needed, about 845 MB' with an Install button; below that are computer audio and microphone switches and Pause, Stop and Open transcript buttons. The interface is in Korean.",
-        "imageCaption": "The model isn't installed yet, and the recording is already running.",
-        "barAlt": "The floating bar during a recording: timer and input levels, a red warning icon, and buttons including mic, pause, stop and bookmark.",
-        "barCaption": "The floating bar shows a red icon when a warning needs your attention."
+        "imageAlt": "Example of Nokka's preparation screen. Two buttons side by side at the top start an audio recording or prepare a screen recording; below them, the audio input card shows permissions allowed, a sound check button, the microphone switched on (built-in microphone, signal detected) and the computer's sound switched on (sound from all apps, nothing playing right now).",
+        "imageCaption": "Two ways to start. Each input shows its device, permission and signal.",
+        "cardAlt": "Example of the meeting-end card. Under the line that the meeting seems to have ended, it says the recording is still going and asks whether to stop and save, with buttons to keep recording or to stop and save.",
+        "cardCaption": "When a meeting seems to have ended, the recording doesn't stop: Nokka asks."
       },
       "transcribe": {
         "label": "Transcribe",
-        "title": "It writes down who said what, as they say it",
-        "description": "With default settings, live transcription runs on your Mac with Whisper, and speaker separation with Nemotron 3. Click a speaker in the bar at the top, or the speaker's name on a line, and a naming row opens right in the window. Type a name or pick a calendar attendee, your own name or a recent one; it carries through to the library, transcript files and minutes.",
+        "title": "Written down as you talk, with notes beside the words",
+        "description": "By default, live transcription runs on your Mac with Whisper, and speaker separation with Nemotron 3. Click a speaker in the bar or beside a line and a naming row opens in the window; the name you type or pick is used as is in the library, the transcript files and the minutes.",
         "points": [
-          "Notes typed in the panel next to the transcript are timestamped and included when minutes are written. ⌘⇧B bookmarks the current moment.",
-          "Move a single misattributed line to another speaker, or split it out as a new person. Copy a line, a selection or the whole transcript.",
-          "When the recording ends, Nokka separates speakers once more over the whole recording, fixing numbers that changed midway and two people merged into one. Names you gave during the recording stay. You can also name speakers while listening to a 5-second sample of each; voices aren't stored.",
-          "Add attendee names, product names and in-house terms to the glossary; they're used as transcription hints and as a reference for minutes.",
-          "Choose Deepgram or Soniox to transcribe in the cloud with your own API key. Only then does audio go to that service, and speakers are still separated on your Mac by Nemotron 3.",
-          "If the cloud connection drops, or there's no internet when a recording starts, an engine on your Mac (Apple on macOS 26, or Whisper if installed) takes over within 1–2 seconds and captions keep coming. When the connection is back, Nokka returns to the cloud on its own, with the same speaker numbers and names. A problem with your API key or balance shows an alert."
+          "Type in ‘내 메모’ (My notes) and press the ↑ button in the field or Return: the note is saved with the time into the recording at that moment. Notes show on the library's timeline and are taken into account when minutes are made. ⌘⇧B bookmarks the moment.",
+          "In ‘기록 방식’ (Recording routine) you choose what shows during a meeting. ‘자막·메모 보며 참여’ (Join with captions and notes) opens the transcript and notes window when a recording starts; ‘조용히 기록’ (Record quietly) opens no window and leaves only the recording indicator in the control bar. With live transcription on, hiding the window doesn't stop it.",
+          "A line given to the wrong person can be moved to another speaker or split off as a new person. Copy a line, a selection or everything.",
+          "Put attendee names, product names and in-house terms in the glossary: they are used as hints for transcription and as the spelling the minutes follow. The glossary is kept in the app's settings on this Mac. A cloud transcription engine gets its terms as hints, up to that engine's limit; tidying and minutes requests carry the glossary.",
+          "Choose Deepgram or Soniox to transcribe in the cloud with your own API key. Then audio goes to that service. If you pick Deepgram or Soniox as the after-recording engine, ‘실시간 전사를 사용하지 않을 때 녹음 후 자동 전사’ (Transcribe after recording when live transcription is off), which is on by default, also sends a recording made without live transcription to that service once it ends. With speaker separation on, speakers are still separated on your Mac by Nemotron 3.",
+          "If a cloud connection drops and an engine on your Mac can take over (Apple's speech recognition on macOS 26, or an installed Whisper), transcription goes on there and returns to the cloud once connected. Without one, it keeps trying to reconnect, and Nokka tries to fill in what was missed on your Mac after the recording ends. A problem with your API key or balance shows an alert."
         ],
-        "imageAlt": "The live transcript window after clicking 'Speaker 1': a naming row has opened below the speaker bar, with a name field and two suggested names, above the speakers' lines. The interface is in Korean.",
-        "imageCaption": "Clicking 'Speaker 1' opens a naming row right below it. The name you choose goes on every line from that speaker."
+        "imageAlt": "Example of the live transcript window after clicking Speaker 1. Under the speaker bar, a naming row has opened with a field to type a name and press Return and two suggested names; the lines continue below. At the bottom right is the note field with its ↑ button.",
+        "imageCaption": "Click ‘화자 1’ (Speaker 1) and a naming row opens right below it. The name you pick goes on every line from that speaker."
       },
       "minutes": {
         "label": "Tidy up",
-        "title": "It asks only what it must, then writes the minutes",
-        "description": "With an LLM connected, Nokka tidies the transcript and asks only about things that would change the minutes if wrong and can't be answered from anywhere in the recording, such as a password, date, amount or name. That's at most 10 questions per recording, and sometimes none. Everything else is decided from context and the rest of the recording, and can be reopened later. Once you answer, it writes minutes and tags each item with the time of the line it's based on. The original transcript is never overwritten.",
+        "title": "See the draft first, answer only what needs checking",
+        "description": "With an LLM connected, Nokka tidies the transcript and leaves as questions what would change the minutes if wrong but can't be told from the recording (names, numbers, dates and so on): at most 10 questions per recording, and sometimes none. You can read a draft of the minutes while questions are still open; items not yet confirmed carry a ‘확인 전’ (Unconfirmed) or ‘추정’ (Inferred) mark and the time of the line they rest on. After you answer, ‘답변 반영해 다시 만들기’ (Remake with answers) updates them. The original transcript is never overwritten.",
         "points": [
-          "Connect Claude or OpenAI with your API key, or sign in with a ChatGPT subscription (experimental).",
-          "You can also make quick minutes straight from the transcript, without waiting for the tidy-up. Numbers, dates and owners that need checking are collected under open questions.",
-          "Long meetings are tidied up in a few minutes. If the network drops or the app is restarted, it picks up after the last finished part.",
-          "Click a citation chip to play from 5 seconds before that line. Keep several templates, including a knowledge-base one that puts decisions and action items first, and edit the minutes yourself.",
-          "Turn on automatic tidy-up and its questions appear in a small panel on the right of the screen, even while another app is in front.",
-          "Confirmed terms and meeting context stay on your Mac as Markdown memory, used for the next tidy-up and minutes. 'Ask your meetings' shows which memory items and meetings it would send, and sends nothing until you press Send."
+          "With ‘기록 방식’ (Recording routine) set to ‘회의록까지’ (Through minutes), a draft is made on its own after the recording. It needs a transcript with content, a recording of 2 minutes or more, a connected service, and local-only mode off. ‘녹음·전사까지’ (Recording and transcript) saves only those; you make minutes yourself from the library when you need them.",
+          "An automatic draft sends the minutes service chosen when that work starts the transcript and related memory (with earlier meetings' titles, dates and times), this meeting's title, date and time and meeting app, your name from settings, attendees and speaker names, the glossary, your notes, the chosen template's text and any extra instruction for this run; it is updated once checks are done, so a meeting can mean one more generation request, and answers you gave may shape the minutes. When all checks are done, a separate request sends the meeting's title, date and time, the tidied transcript without excluded parts, and the questions you answered explicitly with their answers, to make term and meeting-context memory for later meetings. It goes to the minutes service chosen when processing of the last answer started, or, if there were no questions to answer, when tidying started; changing the service after that does not redirect it, and it may differ from the one that made the draft. Making memory again or retrying it yourself sends the same request to the service chosen when you press that button. No memory is made from a local-only check.",
+          "Click a supporting time to hear that line from up to 5 seconds before it. Minutes copied, exported or shared from the app carry marks such as ‘(확인 필요)’ (to check) and ‘(추정 · 사용자 확인 전)’ (inferred, not confirmed); the summary.md file in the recording folder does not.",
+          "Connect Claude or OpenAI with your own API key, or ChatGPT by signing in with your subscription (experimental).",
+          "Keep several templates, including ‘지식 베이스’ (Knowledge base), which puts decisions and action items first, and edit the minutes yourself. Minutes you edited are not changed on their own when answers change."
         ],
         "example": {
-          "label": "Example minutes, in Korean",
-          "file": "summary.md",
-          "lang": "ko",
+          "label": "Draft minutes",
+          "file": "회의록 초안",
+          "bannerTitle": "초안 사용 안내",
+          "bannerBody": "지금 써도 됩니다. 표시된 항목은 옆에서 답하세요. 모두 답하면 답변을 반영해 다시 만듭니다.",
           "title": "주간 회의",
           "sections": [
             {
               "heading": "요약",
-              "items": [{ "text": "지난주 결과 검토, 전환율 소폭 상승 확인", "cite": "00:12" }]
+              "items": [
+                {
+                  "text": "지난주 결과 검토, 전환율 소폭 상승 확인",
+                  "cite": "00:12",
+                  "status": ""
+                }
+              ]
             },
             {
               "heading": "결정사항",
-              "items": [{ "text": "예산은 다음 주에 확정함", "cite": "00:21" }]
+              "items": [
+                {
+                  "text": "예산은 다음 주에 확정함",
+                  "cite": "00:21",
+                  "status": ""
+                }
+              ]
             },
             {
               "heading": "확인 필요",
-              "items": [{ "text": "예산 규모와 담당자 미정", "cite": "" }]
+              "items": [
+                {
+                  "text": "예산 금액은 아직 정하지 않음",
+                  "cite": "00:38",
+                  "status": "확인 전"
+                }
+              ]
             }
           ],
+          "play": "5초 전부터 재생",
           "citeLabel": "Time of the supporting line",
-          "note": "Minutes are written in Korean, in the default template: summary, decisions, background, action items, open questions. The content is an example."
+          "statusLabel": "Check status",
+          "alt": "Example of draft minutes in Korean. Under a notice on using the draft come a summary, the decision that the budget will be confirmed next week (supporting line at 00:21), and, under items to check, that the budget amount is not decided yet, marked unconfirmed (supporting line at 00:38), which is being played from 5 seconds before it, at 00:33.",
+          "note": "It tells the decision to confirm the budget next week apart from the amount, which is not decided yet, each resting on its own line and time. Part of the app's default template (summary, decisions, background, action items, to check); the content is made up."
         }
+      },
+      "recall": {
+        "label": "Find again",
+        "title": "Before the next meeting, find the evidence in past records",
+        "description": "In the library's ‘지난 기록’ (Past records), search the list or open ‘기록에 질문하기’ (Ask your records). ‘근거 찾기’ (Find evidence) looks through every recording's transcripts (unconfirmed ones included), minutes and notes, and confirmed memory, on your Mac only, and sends nothing while it looks.",
+        "points": [
+          "Each piece of evidence carries the meeting's date, what kind of record it is and how far it was checked (confirmed memory, unconfirmed transcript, minutes item to check and so on). Click it to open that recording at the moment, or the minutes. Being found doesn't make it right.",
+          "It matches words, so the question needs words that were actually said in the meeting. Question words and particles are left out.",
+          "An answer is optional. Check the connected service and what will be sent, then press ‘보내기’ (Send), or ‘다시 시도’ (Try again) after a failure, which sends the same scope: the question, related confirmed memory and the excerpts you ticked yourself, each with its meeting's title, date and kind of record, and for an excerpt its check status and, where it has one, its time. Whole transcripts are never sent.",
+          "Sentences of the answer show their sources where there are any, and sentences resting only on unconfirmed records, sentences not backed by what was sent, and answers that nothing was found are shown as such.",
+          "In local-only mode, finding and playing evidence work as usual; only sending is blocked."
+        ],
+        "imageAlt": "Example of the Ask your records panel in Korean. The question asks when the budget was set to be confirmed last week; Find evidence reports two pieces of evidence in one meeting. Only the transcript line at 00:21 (unconfirmed) is ticked; the minutes item still to check is not. The optional answer section says one picked excerpt from one meeting will be sent to Claude, with a Send button.",
+        "imageCaption": "Evidence is found on your Mac. Nothing is sent until you press ‘보내기’ (Send)."
       }
     }
   },
   "dataPaths": {
     "eyebrow": "Data paths",
     "heading": "What leaves your Mac is spelled out in Settings",
-    "intro": "Processing happens on your Mac by default. Cloud services are used only when you connect your own key or account, and the Data paths card in Settings › General shows what goes where with your current settings.",
+    "intro": "By default, processing happens on your Mac. Cloud services are used only when you connect a key or account and choose them, and ‘설정 › 저장·공유 › 데이터 경로’ (Settings › Storage & sharing › Data paths) shows what goes where with your current settings.",
     "table": {
       "caption": "Where data goes at each step",
-      "columns": ["Step", "Default", "If you connect a service"],
+      "columns": [
+        "Step",
+        "Default",
+        "If you choose"
+      ],
       "leavesMac": "Sent off this Mac",
       "notApplicable": "Not applicable",
       "rows": [
-        { "stage": "Recordings", "local": "This Mac · your recordings folder", "connected": "Not applicable" },
-        { "stage": "Live transcription and speakers", "local": "Whisper + Nemotron 3 · this Mac", "connected": "Deepgram or Soniox · audio sent while recording, speakers still on this Mac" },
-        { "stage": "Filling gaps after a recording", "local": "Whisper, else Apple · this Mac, whatever the engine", "connected": "Not applicable" },
-        { "stage": "Re-transcribing from the library", "local": "Apple or Whisper · this Mac", "connected": "Deepgram or Soniox · audio sent" },
-        { "stage": "Tidy-up, questions, minutes, Ask your meetings", "local": "Off until you connect one", "connected": "Claude, OpenAI or ChatGPT · transcript and related memory sent" },
-        { "stage": "Term and meeting memory", "local": "This Mac · Markdown files", "connected": "Not applicable" },
-        { "stage": "Notion and Slack export", "local": "Off until you connect one", "connected": "Sent only when you export" }
+        {
+          "stage": "Recordings and video",
+          "local": "This Mac · save folder",
+          "connected": "Not applicable"
+        },
+        {
+          "stage": "Live transcription and speakers",
+          "local": "Whisper + Nemotron 3 · this Mac",
+          "connected": "Deepgram or Soniox · audio and glossary hints sent while recording, speakers still on this Mac"
+        },
+        {
+          "stage": "Filling live transcription gaps automatically",
+          "local": "From the original audio after the recording · this Mac, whatever the engine setting",
+          "connected": "Not applicable"
+        },
+        {
+          "stage": "Automatic transcription of a recording made without live transcription",
+          "local": "After-recording engine (Apple by default, or Whisper) · this Mac",
+          "connected": "If the after-recording engine is Deepgram or Soniox, audio and glossary hints are sent automatically once the recording ends"
+        },
+        {
+          "stage": "Re-transcribing or filling gaps from the library yourself",
+          "local": "After-recording engine (Apple or Whisper) · this Mac",
+          "connected": "Audio and glossary hints sent if the after-recording engine is Deepgram or Soniox"
+        },
+        {
+          "stage": "Tidying, questions and minutes",
+          "local": "Not used until connected",
+          "connected": "Claude, OpenAI (API key) or ChatGPT subscription (experimental) · transcript, related memory (with earlier meetings' titles, dates and times), title, date and time, meeting app, your name, attendees, speaker names, glossary, your notes and answers, template text and extra instruction sent"
+        },
+        {
+          "stage": "Ask your records",
+          "local": "Finding evidence · this Mac only",
+          "connected": "Only when you press Send, or Try again after a failure: the question, related confirmed memory and excerpts you picked, each with its meeting's title, date and kind of record (excerpts with their check status and, where they have one, their time)"
+        },
+        {
+          "stage": "Glossary",
+          "local": "This Mac · app settings",
+          "connected": "Sent as hints to cloud transcription, up to each engine's limit, and with tidying and minutes requests"
+        },
+        {
+          "stage": "Confirmed meeting memory",
+          "local": "This Mac · Markdown files",
+          "connected": "When made (after checks are done; not from a local-only check): the meeting's title, date and time, the tidied transcript without excluded parts, and the questions answered explicitly with their answers, sent to the minutes service chosen when processing of the last answer started (or tidying, if there were no questions); making it again or retrying it yourself uses the service chosen when you press that button. Later, related items sent with tidying, minutes and Ask your records requests"
+        },
+        {
+          "stage": "Sharing to Notion and Slack",
+          "local": "Not used until connected",
+          "connected": "Sent only when you share · Slack gets the minutes only"
+        }
       ]
     },
     "localOnly": {
       "title": "Local-only mode",
-      "description": "Blocks everything except model downloads and update checks. Deepgram and Soniox switch to engines on your Mac, and tidy-up, minutes, Ask your meetings, Notion and Slack are turned off."
+      "description": "Apart from the defaults, turning on ‘로컬 전용’ (Local only) in ‘설정 › 저장·공유 › 데이터 경로’ (Settings › Storage & sharing › Data paths) stops what sends recordings, transcripts, minutes or memory off this Mac. Deepgram and Soniox switch to engines on your Mac, and tidying, minutes, sending from Ask your records, Notion and Slack are turned off. Model downloads, update checks and update registration you ask for keep working, and so do finding and playback."
     },
     "facts": [
       "Deepgram, Soniox, Claude and OpenAI keys and the ChatGPT sign-in are stored in the macOS Keychain.",
       "No analytics or tracking SDKs in the app.",
       "The Deepgram and Soniox connection check only verifies the key and sends no audio. The same check is used to see whether a dropped connection is back.",
-      "After-recording transcription with Soniox deletes the uploaded audio and transcript from Soniox once the results arrive.",
-      "Models for on-Mac transcription are downloaded from the internet on first use (about 845 MB). With a cloud live engine on macOS 26, Apple's speech recognition assets are downloaded ahead of time so your Mac can take over if the connection drops.",
-      "Update checks read the release list from nokka-web on GitHub. Automatic checks can be turned off in Settings › General › Updates."
+      "After a post-recording Soniox transcription, Nokka asks Soniox to delete the uploaded audio and transcript once the result arrives. If that request fails they may remain, and deletion is asked again when a later cleanup's conditions hold (with a later transcription, at most once an hour, for Nokka's items older than 3 hours); immediate deletion is not guaranteed.",
+      "The models that transcribe on your Mac are downloaded on first use (about 845 MB for Whisper and speaker separation together). Cloud transcription with speaker separation on also needs the speaker model (about 199 MB).",
+      "Update checks happen only after this Mac is registered for updates. Automatic checks can be turned off in ‘설정 › 앱·단축키 › 업데이트’ (Settings › App & shortcuts › Updates).",
+      "An agent connected through ‘연동 › 에이전트 연결’ (Integrations › Agent connection) works by its own settings. Local-only mode applies only to what the Nokka app itself sends."
     ]
   },
   "files": {
     "eyebrow": "Files and export",
     "heading": "Everything ends up as ordinary files",
-    "intro": "One recording, one folder. Transcript, subtitles, minutes and metadata sit side by side, ready for your knowledge base or automations.",
-    "treeLabel": "What one recording folder under ~/Movies/Nokka/ contains",
+    "intro": "One recording is one folder. A recording saved normally leaves the recording and its record file; the transcript, subtitles and minutes are saved in the same folder only when they are made.",
+    "treeLabel": "What one recording folder under ~/Movies/Nokka/ contains (example)",
     "tree": [
-      { "name": "Nokka_2026-10-26_10-30-00.m4a", "note": "Audio recording; the first track mixes computer audio and mic (.mp4 for screen recordings)" },
-      { "name": "Nokka_2026-10-26_10-30-00.txt · .srt", "note": "Transcript and subtitles" },
-      { "name": "transcript.json", "note": "Times, speaker and text per segment" },
-      { "name": "summary.md", "note": "Minutes, if created" },
-      { "name": "nokka.json", "note": "Title, attendees, speaker names, notes" }
+      {
+        "name": "Nokka_2026-10-26_10-30-00.m4a",
+        "when": "Once saved",
+        "note": "Audio recording; right after saving, a first track mixing computer audio and mic is added, and if that fails only the separate tracks remain (.mp4 for screen recordings)"
+      },
+      {
+        "name": "nokka.json",
+        "when": "Once saved",
+        "note": "Title, attendees, speaker names, notes"
+      },
+      {
+        "name": "Nokka_2026-10-26_10-30-00.txt · .srt",
+        "when": "Once transcribed",
+        "note": "Transcript and subtitles"
+      },
+      {
+        "name": "transcript.json",
+        "when": "Once transcribed",
+        "note": "Times, speaker and text per segment"
+      },
+      {
+        "name": "summary.md",
+        "when": "Once minutes are made",
+        "note": "The minutes text; marks such as to check or inferred are added when the app copies, exports or shares them"
+      }
     ],
-    "formatsHeading": "Export to",
-    "formats": ["Markdown · Obsidian", "Word (.docx)", "PDF", "Hangul (.hwpx)", "Notion", "Slack", "One-track audio (.m4a)", "Trim · GIF (screen recordings)"],
-    "formatsNote": "Pick what to include: minutes, transcript, timestamps, speaker names, bookmarks. Slack always gets the minutes only. Point Nokka at an Obsidian folder and it saves a note whenever minutes are created."
+    "formatsHeading": "Save as a file",
+    "formats": [
+      "Markdown · Obsidian",
+      "Word (.docx)",
+      "PDF",
+      "Hangul (.hwpx)",
+      "One-track audio (.m4a)"
+    ],
+    "sendHeading": "Send to a service",
+    "send": [
+      "Notion page",
+      "Slack (minutes only)"
+    ],
+    "formatsNote": "Choose what to include: minutes, transcript, timestamps, speaker names, bookmarks. Obsidian auto-save is off by default. With a folder chosen and auto-save on, a note is written when the transcript is done and updated when minutes are made, holding everything, whatever you chose for manual exports. Notion and Slack, once connected, receive only what you send, and Slack gets the minutes only, whatever you chose.",
+    "agentsHeading": "Agent connection (optional)",
+    "agents": "In ‘설정 › 연동 › 에이전트 연결’ (Settings › Integrations › Agent connection), copy a command and paste it into Codex, Claude Code, OpenClaw or Hermes running on this Mac as the same user: the agent installs Nokka's command-line tool and Skill. The agent's environment must allow it to reach the app on this Mac; it is connected once the agent shows Nokka's version and status reply. Keep Nokka open while it works."
   },
   "features": {
     "eyebrow": "Also included",
@@ -151,33 +276,41 @@
         "title": "Menu bar and shortcuts",
         "description": "Start and stop right from the menu bar. ⌘⇧R record, ⌘⇧P pause, ⌘⇧M mic, ⌘⇧B bookmark. Shortcuts can be changed and need Accessibility permission."
       },
-      "tracks": {
-        "title": "Separate tracks, plus a mix",
-        "description": "Computer audio and microphone are saved as separate tracks, and in audio recordings the first track mixes both, so other transcription tools that read only one track still hear everyone. The mic gets RNNoise noise suppression; the unsuppressed original is kept as well and used for transcription."
-      },
       "meetingEnd": {
         "title": "When the meeting ends",
-        "description": "Recordings linked to a detected meeting stop and save after the end notice’s 5-second countdown. Choose Keep recording or close the notice to cancel automatic stop; short automatic recordings ask whether to keep them."
+        "description": "When a meeting seems to have ended, the recording keeps going and Nokka asks whether to ‘정지하고 저장’ (Stop and save). Choosing ‘이어서 녹음’ (Keep recording) or closing the card keeps recording. ‘무음 자동 정지’ (Silence auto-stop), which stops after both sounds have been quiet for a set time, is a separate setting."
       },
-      "calendar": {
-        "title": "Calendar (optional)",
-        "description": "Uses the current event's name as the recording title and its attendees as speaker-name suggestions, and reminds you 5 minutes before events with attendees."
+      "tracks": {
+        "title": "Separate tracks, plus a mix",
+        "description": "The computer's sound and the microphone are saved as separate tracks, and right after an audio recording is saved a first track mixing the two is added, so tools that read one track hear both sides; if mixing failed, export › single-track audio makes one. RNNoise noise suppression is applied to the microphone."
       },
-      "notice": {
-        "title": "Copy a recording notice",
-        "description": "Other participants don't see a recording indicator on their screen. Copy your notice text and paste it into the meeting chat."
-      },
-      "playback": {
-        "title": "Search and playback",
-        "description": "Search titles and transcripts in the library, and click a result or bookmark to play from there. The sentence you're hearing is highlighted, at 1×, 1.25× or 1.5× speed."
-      },
-      "screen": {
-        "title": "Screen recording",
-        "description": "Full screen, a region or a window, with H.264 hardware encoding. Text-heavy documents, code and tables stay readable, at about 5 GB per hour for a webinar window. Windows in other Spaces can be picked, and a webcam overlay is available."
+      "reconnect": {
+        "title": "When the microphone drops",
+        "description": "A recording that followed the system default microphone goes on with whichever microphone becomes the default; one using a microphone you picked goes on once that microphone can be used again. Meanwhile Nokka tells you your voice isn't being recorded."
       },
       "safety": {
         "title": "Recordings that survive a crash",
-        "description": "Files are written in 2-second fragments, so a recording stays playable up to the moment the app quit unexpectedly, and the next launch tells you how much was saved."
+        "description": "Recording is written in 2-second steps, so if the app quits unexpectedly part of the recording up to then can be recovered; the last few seconds may be lost. The next launch tells you about the most recent recovered recording from the last 7 days not yet announced, and how far it was saved when its length is known. If the live transcript was only partly saved, Nokka points you to the original audio or to transcribing again from the library."
+      },
+      "calendar": {
+        "title": "Calendar (optional)",
+        "description": "Uses the current event's name as the recording title and its attendees as speaker-name suggestions, and reminds you of events starting within the next 5 minutes that have other attendees or a meeting link (not all-day events)."
+      },
+      "notice": {
+        "title": "Copy a recording notice",
+        "description": "Others in the meeting see no recording indicator. Copy a notice with ‘녹음 안내 복사’ (Copy recording notice) in the control bar or the meeting card and paste it into the meeting chat."
+      },
+      "playback": {
+        "title": "Search and playback",
+        "description": "Search the library by title, attendees, meeting app, bookmark notes, minutes and transcripts; click a result or bookmark to play from there, at 1×, 1.25× or 1.5×."
+      },
+      "screen": {
+        "title": "Screen recording",
+        "description": "Record the full screen, a region or a window. Choose the format: standard (H.264), high efficiency (HEVC) or space-saving (H.264 · 1080p · 15 fps). In the library's trim sheet, cut out a span or make a GIF. File size depends on what is on screen and for how long."
+      },
+      "tabShare": {
+        "title": "Keep video in other Spaces (optional)",
+        "description": "When recording a Chrome window, turn on ‘다른 Space에서도 영상 유지’ (Keep video in other Spaces) and pick the tab yourself with ‘탭 연결’ (Link tab): it helps the tab's picture stay in the recording when you move to another Space. The whole window and the browser's sharing bar are recorded, and if the active tab changes while recording, so does the picture. It can also be turned on in Comet, which hasn't been tested."
       }
     }
   },
@@ -186,36 +319,57 @@
     "heading": "Requirements and known limitations",
     "requirementsHeading": "Requirements",
     "items": [
-      { "term": "macOS", "detail": "14 Sonoma or later" },
-      { "term": "Mac", "detail": "Apple silicon. Intel Macs are not supported." },
-      { "term": "Permissions", "detail": "Microphone. Screen & System Audio Recording only when you record computer audio or the screen. Setup asks only for what your chosen use needs; shortcuts, calendar and webcam ask when you use them." },
-      { "term": "Storage", "detail": "The DMG is about 30 MB. On-Mac transcription downloads about 845 MB of models (Whisper + Nemotron) on first use. With Deepgram or Soniox and speaker separation on, Nemotron (about 199 MB) is still downloaded once. Nothing is needed if you only record." },
-      { "term": "Language", "detail": "The app's interface and minutes are in Korean. The transcription language is chosen per recording: Korean, English, Japanese, Chinese, Spanish, German or French." },
-      { "term": "Install", "detail": "The app is signed with a Developer ID and notarized by Apple. When a new version is out, the app shows what changed and, once you choose to install, checks its signature before replacing itself." },
-      { "term": "Built with", "detail": "SwiftUI and ScreenCaptureKit. A native macOS app." }
+      {
+        "term": "macOS",
+        "detail": "14 Sonoma or later"
+      },
+      {
+        "term": "Mac",
+        "detail": "Apple silicon. Intel Macs are not supported."
+      },
+      {
+        "term": "Permissions",
+        "detail": "Microphone permission for recordings with the microphone on; Screen & System Audio Recording permission to record the computer's sound or the screen. Shortcuts and noticing a meeting's end use Accessibility; calendar and camera are asked for when you use them."
+      },
+      {
+        "term": "Storage",
+        "detail": "Transcribing on your Mac downloads models of about 845 MB on first use (Whisper about 646 MB, Nemotron 3 speaker separation about 199 MB). Transcribing with Deepgram or Soniox and speaker separation on also needs the speaker model (about 199 MB). You can record before the models are downloaded."
+      },
+      {
+        "term": "Language",
+        "detail": "The app's interface and minutes are in Korean. Each recording is transcribed in one language you choose: Korean, English, Japanese, Chinese, Spanish, German or French (7)."
+      },
+      {
+        "term": "Install",
+        "detail": "There is no public installer. Once your request is approved you get a private installer link at the email you applied with; after that, updates arrive inside the app once this Mac is registered."
+      },
+      {
+        "term": "Built with",
+        "detail": "A native macOS app made with SwiftUI and ScreenCaptureKit."
+      }
     ],
     "limitsHeading": "Known limitations",
     "limits": [
-      "Each recording is transcribed in one language. With Korean selected, Whisper and Deepgram drop English sentences, and the Apple engine transcribes them with broken spelling.",
-      "While the Apple engine on your Mac is standing in for a cloud engine, lines run long, so two people speaking back to back can end up in one line under one speaker.",
-      "If a cloud connection drops and no engine on your Mac can take over (for example, Whisper isn't installed on macOS 14 or 15), live captions try to reconnect for about 2 minutes, and the missing part is filled in on your Mac after the recording.",
-      "After-recording Whisper transcription can pull the first sentence's start time back into the silence before it.",
-      "Live speaker separation handles the mic and computer audio separately. The same person picked up by both isn't merged automatically.",
-      "If computer audio stops during a recording, for example after switching output devices, Nokka warns you but doesn't restart the capture. Stop and start the recording again.",
-      "On macOS 14 and 15, after-recording transcription with the Apple engine can cut off results for long files.",
-      "ChatGPT subscription sign-in is experimental and may stop working if OpenAI changes its policy. API-key connections are unaffected."
+      "Each recording is transcribed in one language. Parts spoken in another language may be left out or written down wrongly.",
+      "If a cloud connection drops and no engine on your Mac can take over, captions stop while it tries to reconnect. Nokka tries to fill in what was missed on your Mac after the recording ends; how long reconnecting takes is not fixed.",
+      "Live speaker separation handles the microphone and the computer's sound apart. The same person picked up on both inputs is not merged automatically.",
+      "If the computer's sound stops because you changed the output device mid-recording, you get a warning but capture doesn't restart on its own. Stop the recording and start it again.",
+      "Finding in ‘기록에 질문하기’ (Ask your records) matches words. Something said in other words may not be found.",
+      "ChatGPT subscription sign-in is experimental and may stop working under OpenAI's policies. Connecting with an API key is not affected."
     ]
   },
   "apply": {
     "heading": "Request access",
-    "intro": "Leave your name and email.",
-    "stepsHeading": "What happens next",
+    "intro": "Only your name and email.",
+    "stepsHeading": "What happens after you apply",
     "steps": [
-      "The team reviews your request.",
-      "If it's approved, we email an install link to the address you entered.",
-      "After installing Nokka, request an update registration code in the app with the same email."
+      "After you apply, this page shows that your request was received. No confirmation email is sent.",
+      "If the team approves it after review, an approval email with a private installer link, valid for a limited time, goes to the address you applied with. How long approval and sending take is not fixed.",
+      "After installing, get an 8-digit one-time registration code for the same email from ‘업데이트 확인…’ (Check for Updates) in the app and register this Mac; updates then arrive inside the app."
     ],
-    "noscript": "Turn on JavaScript in your browser to send a request.",
+    "existing": "Already using Nokka? Check the update notice first.",
+    "existingLink": "Read the update notice",
+    "noscript": "Turn on JavaScript in your browser to apply. The update notice and the rest of this page work without it.",
     "form": {
       "nameLabel": "Name",
       "emailLabel": "Email",
@@ -269,7 +423,7 @@
     "register": {
       "heading": "Register this Mac",
       "steps": [
-        "In the Nokka menu, choose ‘업데이트 확인…’ (Check for Updates). If this Mac isn't registered, the registration screen opens. You can also open it with ‘등록…’ (Register) under ‘업데이트 등록’ (Update registration) in Settings › General.",
+        "In the Nokka menu, choose ‘업데이트 확인…’ (Check for Updates). If this Mac isn't registered, the registration screen opens. You can also open it with ‘등록…’ (Register) under ‘업데이트 등록’ (Update registration) in Settings › ‘앱·단축키’ (App & shortcuts); in older versions it is in Settings › General.",
         "Enter the email you used for your access request and click ‘코드 받기’ (Get code).",
         "If the team has approved updates for that request email, an 8-digit one-time code arrives by email. It works once, in the app on the Mac that asked for it, until the time the app shows.",
         "Enter the code in that same app and click ‘등록’ (Register). When you see ‘이 Mac에 등록됨’ (Registered on this Mac), registration is done. Automatic checks and ‘업데이트 확인…’ then work without a code."
@@ -295,7 +449,7 @@
       "heading": "If you need an installer",
       "body": [
         "For example, no update is offered to install, the update failed, or you need to install Nokka fresh. If you still have the app, keep using it and don't delete it.",
-        "There is no public installer. Users whose updates are approved receive a private installer link, valid for a limited time, separately. This page has no installer or installer link.",
+        "There is no public installer. When your updates are first approved, the approval email includes a private installer link, valid for a limited time. If that link has expired or you need to install again, reply to the approval email to ask for a new link; the team sends one separately after checking, with no set time. This page has no installer or installer link.",
         "Use the link you receive before it expires, and don't share it. After installing, if ‘업데이트 확인…’ (Check for Updates) shows the registration screen, register this Mac with the steps above to get later updates in the app."
       ]
     },
@@ -307,6 +461,7 @@
   },
   "footer": {
     "copyright": "© 2026 Nokka",
+    "updates": "Update notice",
     "contact": "Contact (GitHub)",
     "linksLabel": "Site links"
   }
